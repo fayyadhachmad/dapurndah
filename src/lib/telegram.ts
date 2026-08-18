@@ -78,7 +78,7 @@ export async function answerCallbackQuery(
   return callApi<boolean>("answerCallbackQuery", params);
 }
 
-// ——————————————————————————————————————————————————————————————————————————
+// ── Menu helpers ───────────────────────────────────────────────────────────────
 
 /** Main CMS inline keyboard — shown after /start and via /help */
 export function mainMenuKeyboard(): InlineKeyboardMarkup {
@@ -87,6 +87,19 @@ export function mainMenuKeyboard(): InlineKeyboardMarkup {
       [{ text: "📦 Kelola Produk",  callback_data: "menu_products"  }],
       [{ text: "🖼️ Kelola Gallery", callback_data: "menu_gallery"   }],
       [{ text: "⚙️ Site Settings",  callback_data: "menu_settings"  }],
+    ],
+  };
+}
+
+/** Products sub-menu keyboard */
+export function productsMenuKeyboard(): InlineKeyboardMarkup {
+  return {
+    inline_keyboard: [
+      [{ text: "📋 Lihat Produk",   callback_data: "products_list"   }],
+      [{ text: "➕ Tambah Produk",  callback_data: "products_create" }],
+      [{ text: "✏️ Edit Produk",    callback_data: "products_edit"   }],
+      [{ text: "🗑️ Hapus Produk",   callback_data: "products_delete" }],
+      [{ text: "⬅️ Kembali",        callback_data: "back_main"       }],
     ],
   };
 }
@@ -104,4 +117,3 @@ export async function sendMainMenu(chatId: number): Promise<void> {
     reply_markup: mainMenuKeyboard(),
   });
 }
-
