@@ -1,26 +1,300 @@
+/* Google Fonts — Montserrat (body) + Playfair Display (headlines) */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap");
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* ===========================
+     Design System Colors from Stitch — Artisanal Warmth
+     =========================== */
+  --color-background: #fcf9f2;
+  --color-surface: #fcf9f2;
+  --color-surface-bright: #fcf9f2;
+  --color-surface-dim: #dcdad3;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f6f3ec;
+  --color-surface-container: #f0eee7;
+  --color-surface-container-high: #ebe8e1;
+  --color-surface-container-highest: #e5e2db;
+  --color-on-surface: #1c1c18;
+  --color-on-surface-variant: #504441;
+  --color-inverse-surface: #31312c;
+  --color-inverse-on-surface: #f3f0ea;
+  --color-outline: #827470;
+  --color-outline-variant: #d4c3be;
+  --color-surface-tint: #75584d;
+  --color-surface-variant: #e5e2db;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Primary — soft brown */
+  --color-primary: #72564c;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #8d6e63;
+  --color-on-primary-container: #fffcff;
+  --color-inverse-primary: #e4beb2;
+  --color-primary-fixed: #ffdbce;
+  --color-primary-fixed-dim: #e4beb2;
+  --color-on-primary-fixed: #2b160f;
+  --color-on-primary-fixed-variant: #5b4137;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Secondary — warm orange-brown */
+  --color-secondary: #7d562d;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ffca98;
+  --color-on-secondary-container: #7a532a;
+  --color-secondary-fixed: #ffdcbd;
+  --color-secondary-fixed-dim: #f0bd8b;
+  --color-on-secondary-fixed: #2c1600;
+  --color-on-secondary-fixed-variant: #623f18;
+
+  /* Tertiary */
+  --color-tertiary: #625c51;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #7b7469;
+  --color-on-tertiary-container: #fffcff;
+  --color-tertiary-fixed: #ebe1d3;
+  --color-tertiary-fixed-dim: #cec5b8;
+  --color-on-tertiary-fixed: #1f1b13;
+  --color-on-tertiary-fixed-variant: #4c463c;
+
+  /* Error */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* ===========================
+     Typography
+     =========================== */
+  --font-display: "Playfair Display", serif;
+  --font-headline: "Playfair Display", serif;
+  --font-body: "Montserrat", sans-serif;
+  --font-label: "Montserrat", sans-serif;
+
+  /* ===========================
+     Font Sizes
+     =========================== */
+  --text-display-lg: 3rem; /* 48px */
+  --text-display-lg--line-height: 1.2;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 2rem; /* 32px */
+  --text-display-lg-mobile--line-height: 1.2;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 2rem; /* 32px */
+  --text-headline-md--line-height: 1.3;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-md-mobile: 1.5rem; /* 24px */
+  --text-headline-md-mobile--line-height: 1.3;
+  --text-headline-md-mobile--font-weight: 600;
+
+  --text-title-sm: 1.125rem; /* 18px */
+  --text-title-sm--line-height: 1.5;
+  --text-title-sm--letter-spacing: 0.01em;
+  --text-title-sm--font-weight: 600;
+
+  --text-body-md: 1rem; /* 16px */
+  --text-body-md--line-height: 1.6;
+  --text-body-md--font-weight: 400;
+
+  --text-label-caps: 0.75rem; /* 12px */
+  --text-label-caps--line-height: 1;
+  --text-label-caps--letter-spacing: 0.1em;
+  --text-label-caps--font-weight: 700;
+
+  /* ===========================
+     Border Radius
+     =========================== */
+  --radius-sm: 0.25rem;
+  --radius-DEFAULT: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* ===========================
+     Animations
+     =========================== */
+  --animate-fade-up: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-float: float 8s ease-in-out infinite;
+  --animate-pulse-ring: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0) scale(1);
+    }
+    50% {
+      transform: translateY(-20px) scale(1.05);
+    }
+  }
+
+  @keyframes pulseRing {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ===========================
+   Base Styles
+   =========================== */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overscroll-behavior: none;
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-body);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+
+/* ===========================
+   Scroll Reveal Animation
+   =========================== */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===========================
+   Animation Classes
+   =========================== */
+.animate-fade-up {
+  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+
+.animate-float {
+  animation: float 8s ease-in-out infinite;
+}
+
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+.delay-500 { animation-delay: 500ms; }
+
+/* ===========================
+   Pulse Ring (WA Button)
+   =========================== */
+.animate-pulse-ring {
+  position: relative;
+}
+
+.animate-pulse-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+  z-index: -1;
+}
+
+/* ===========================
+   Scroll Margin for Sticky Nav
+   =========================== */
+section[id] {
+  scroll-margin-top: 80px;
+}
+
+/* ===========================
+   Focus Visible States
+   =========================== */
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ===========================
+   Custom Scrollbar
+   =========================== */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-container-low);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-outline-variant);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-outline);
+}
+
+/* ===========================
+   Line Clamp Utilities
+   =========================== */
+.line-clamp-2 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.line-clamp-3 {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ===========================
+   Reduce Motion
+   =========================== */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .animate-fade-up,
+  .animate-float,
+  .animate-pulse-ring::before {
+    animation: none;
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }
