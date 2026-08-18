@@ -27,7 +27,7 @@ function getPool(): Pool {
       throw new Error("DATABASE_URL environment variable is not set");
     }
     _pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: process.env.DATABASE_URL.replace("sslmode=require", "sslmode=verify-full"),
       max: 5,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
