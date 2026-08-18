@@ -84,9 +84,9 @@ export async function answerCallbackQuery(
 export function mainMenuKeyboard(): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
-      [{ text: "ðŸ“¦ Kelola Produk",  callback_data: "menu_products"  }],
-      [{ text: "ðŸ–¼ï¸ Kelola Gallery", callback_data: "menu_gallery"   }],
-      [{ text: "âš™ï¸ Site Settings",  callback_data: "menu_settings"  }],
+      [{ text: "\u{1F4E6} Kelola Produk",  callback_data: "menu_products"  }],
+      [{ text: "\u{1F5BC}\uFE0F Kelola Gallery", callback_data: "menu_gallery"   }],
+      [{ text: "\u2699\uFE0F Site Settings",  callback_data: "menu_settings"  }],
     ],
   };
 }
@@ -95,11 +95,11 @@ export function mainMenuKeyboard(): InlineKeyboardMarkup {
 export function productsMenuKeyboard(): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
-      [{ text: "ðŸ“‹ Lihat Produk",   callback_data: "products_list"   }],
-      [{ text: "âž• Tambah Produk",  callback_data: "products_create" }],
-      [{ text: "âœï¸ Edit Produk",    callback_data: "products_edit"   }],
-      [{ text: "ðŸ—‘ï¸ Hapus Produk",   callback_data: "products_delete" }],
-      [{ text: "â¬…ï¸ Kembali",        callback_data: "back_main"       }],
+      [{ text: "\u{1F4CB} Lihat Produk",   callback_data: "products_list"   }],
+      [{ text: "\u2795 Tambah Produk",  callback_data: "products_create" }],
+      [{ text: "\u270F\uFE0F Edit Produk",    callback_data: "products_edit"   }],
+      [{ text: "\u{1F5D1}\uFE0F Hapus Produk",   callback_data: "products_delete" }],
+      [{ text: "\u2B05\uFE0F Kembali",        callback_data: "back_main"       }],
     ],
   };
 }
@@ -121,11 +121,11 @@ export async function sendMainMenu(chatId: number): Promise<void> {
 export function galleryMenuKeyboard(): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
-      [{ text: "📋 Lihat Gallery",  callback_data: "gallery_list"   }],
-      [{ text: "➕ Tambah Gallery", callback_data: "gallery_create" }],
-      [{ text: "✏️ Edit Gallery",   callback_data: "gallery_edit"   }],
-      [{ text: "🗑️ Hapus Gallery",  callback_data: "gallery_delete" }],
-      [{ text: "⬅️ Kembali",       callback_data: "back_main"      }],
+      [{ text: "\u{1F4CB} Lihat Gallery",  callback_data: "gallery_list"   }],
+      [{ text: "\u2795 Tambah Gallery", callback_data: "gallery_create" }],
+      [{ text: "\u270F\uFE0F Edit Gallery",   callback_data: "gallery_edit"   }],
+      [{ text: "\u{1F5D1}\uFE0F Hapus Gallery",  callback_data: "gallery_delete" }],
+      [{ text: "\u2B05\uFE0F Kembali",       callback_data: "back_main"      }],
     ],
   };
 }
