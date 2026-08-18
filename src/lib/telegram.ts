@@ -1,4 +1,4 @@
-﻿/**
+/**
  * src/lib/telegram.ts
  *
  * Server-side helper for the Telegram Bot API.
@@ -19,7 +19,7 @@ import type {
   InlineKeyboardMarkup,
 } from "@/lib/telegram-types";
 
-// â”€â”€ Internal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Internal ───────────────────────────────────────────────────────────────────
 
 function getToken(): string {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -37,19 +37,19 @@ async function callApi<T>(
 ): Promise<TelegramApiResponse<T>> {
   const res = await fetch(apiUrl(method), {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json; charset=utf-8" },
     body: JSON.stringify(body),
   });
 
   if (!res.ok) {
-    // Log status only â€” not the body which might contain token hints
+    // Log status only — not the body which might contain token hints
     console.error(`[telegram] API error ${res.status} on method ${method}`);
   }
 
   return res.json() as Promise<TelegramApiResponse<T>>;
 }
 
-// â”€â”€ Public API â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Public API ─────────────────────────────────────────────────────────────────
 
 /**
  * Sends a text message to a Telegram chat.
@@ -78,15 +78,15 @@ export async function answerCallbackQuery(
   return callApi<boolean>("answerCallbackQuery", params);
 }
 
-// â”€â”€ Menu helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ——————————————————————————————————————————————————————————————————————————
 
-/** Main CMS inline keyboard â€” shown after /start and via /help */
+/** Main CMS inline keyboard — shown after /start and via /help */
 export function mainMenuKeyboard(): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
-      [{ text: "ðŸ“¦ Kelola Produk",  callback_data: "menu_products"  }],
-      [{ text: "ðŸ–¼ï¸ Kelola Gallery", callback_data: "menu_gallery"   }],
-      [{ text: "âš™ï¸ Site Settings",  callback_data: "menu_settings"  }],
+      [{ text: "📦 Kelola Produk",  callback_data: "menu_products"  }],
+      [{ text: "🖼️ Kelola Gallery", callback_data: "menu_gallery"   }],
+      [{ text: "⚙️ Site Settings",  callback_data: "menu_settings"  }],
     ],
   };
 }
