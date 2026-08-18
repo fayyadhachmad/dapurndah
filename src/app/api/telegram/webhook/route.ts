@@ -129,6 +129,17 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   if (!fromId || !isTelegramAdmin(fromId)) return;
 
+  // ── Safe debug log (no secrets, no file_id in log) ────────────────────────
+  console.log("[webhook] msg:", JSON.stringify({
+    hasText:      typeof msg.text === "string",
+    textLen:      msg.text?.length ?? 0,
+    hasPhoto:     Array.isArray(msg.photo),
+    photoCount:   msg.photo?.length ?? 0,
+    hasDocument:  !!msg.document,
+    docMime:      msg.document?.mime_type ?? null,
+    docSize:      msg.document?.file_size ?? null,
+  }));
+
   const command = text.split("@")[0].toLowerCase();
 
   // /cancel always overrides wizard state (including gallery)
@@ -169,11 +180,38 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
     return;
   }
 
-  // ── Photo message handling ─────────────────────────────────────────────────
-  if (msg.photo && msg.photo.length > 0) {
+  // ── Photo detection ────────────────────────────────────────────────────────
+  // Case A: user sent via photo picker → message.photo (compressed)
+  // Case B: user sent via "Send as File" → message.document with image MIME
+  const ALLOWED_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"];
+
+  const isPhotoMsg     = Array.isArray(msg.photo) && msg.photo.length > 0;
+  const isDocImageMsg  = !!msg.document &&
+    ALLOWED_IMAGE_MIMES.includes(msg.document.mime_type ?? "");
+
+  if (isPhotoMsg || isDocImageMsg) {
     const session = await getSession(fromId);
     if (session?.state === "GALLERY_WAITING_IMAGE") {
-      await handleGalleryPhoto(chatId, fromId, msg.photo);
+      if (isPhotoMsg) {
+        // Compressed photo — pick the largest by file_size, fall back to width*height
+        const largest = msg.photo!.reduce((best, cur) => {
+          const bestScore = best.file_size ?? best.width * best.height;
+          const curScore  = cur.file_size  ?? cur.width  * cur.height;
+          return curScore > bestScore ? cur : best;
+        });
+        await handleGalleryPhoto(chatId, fromId, [largest]);
+      } else {
+        // Document image — wrap as synthetic TelegramPhotoSize array
+        const doc = msg.document!;
+        const synthetic = [{
+          file_id:        doc.file_id,
+          file_unique_id: doc.file_unique_id,
+          width:          doc.thumb?.width  ?? 0,
+          height:         doc.thumb?.height ?? 0,
+          file_size:      doc.file_size,
+        }];
+        await handleGalleryPhoto(chatId, fromId, synthetic);
+      }
     } else {
       await sendTelegramMessage({
         chat_id: chatId,
@@ -230,6 +268,9 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   await sendMainMenu(chatId);
 }
+
+
+
 
 
 

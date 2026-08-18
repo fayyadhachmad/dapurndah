@@ -49,6 +49,16 @@ export interface TelegramPhotoSize {
   file_size?:     number;
 }
 
+/** Sent when user uses "Send as File" / document upload */
+export interface TelegramDocument {
+  file_id:        string;
+  file_unique_id: string;
+  file_name?:     string;
+  mime_type?:     string;
+  file_size?:     number;
+  thumb?:         TelegramPhotoSize;
+}
+
 // ── Message ────────────────────────────────────────────────────────────────────
 
 export interface TelegramMessage {
@@ -57,7 +67,10 @@ export interface TelegramMessage {
   chat: TelegramChat;
   date: number;
   text?: string;
+  /** Compressed photo — sent when user uses photo picker */
   photo?: TelegramPhotoSize[];
+  /** Uncompressed file — sent when user uses "Send as File" */
+  document?: TelegramDocument;
   reply_markup?: InlineKeyboardMarkup;
 }
 
