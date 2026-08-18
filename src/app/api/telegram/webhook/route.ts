@@ -18,8 +18,10 @@ import {
   sendMainMenu,
   mainMenuKeyboard,
   productsMenuKeyboard,
+  galleryMenuKeyboard,
 } from "@/lib/telegram";
 import { getProducts }         from "@/lib/products";
+import { getAdminGallery }     from "@/lib/gallery";
 import { getSession, clearSession } from "@/lib/bot-session";
 import {
   startProductCreate,
@@ -53,6 +55,10 @@ const HELP_TEXT =
 const CANCEL_TEXT = "Operasi dibatalkan. Ketik /start untuk kembali ke menu.";
 
 const COMING_SOON_TEXT = "Fitur ini belum tersedia.";
+
+const BACK_TO_GALLERY_KB = {
+  inline_keyboard: [[{ text: "⬅️ Kembali", callback_data: "menu_gallery" }]],
+};
 
 const BACK_TO_PRODUCTS_KB = {
   inline_keyboard: [[{ text: "⬅️ Kembali", callback_data: "menu_products" }]],
@@ -228,6 +234,29 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "menu_gallery":
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: "<b>🖼️ Kelola Gallery</b>\n\nPilih aksi:",
+        parse_mode: "HTML",
+        reply_markup: galleryMenuKeyboard(),
+      });
+      break;
+
+    case "gallery_list":
+      await handleGalleryList(chatId);
+      break;
+
+    case "gallery_create":
+    case "gallery_edit":
+    case "gallery_delete":
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: COMING_SOON_TEXT,
+        parse_mode: "HTML",
+        reply_markup: BACK_TO_GALLERY_KB,
+      });
+      break;
+
     case "menu_settings":
       await sendTelegramMessage({
         chat_id: chatId,
@@ -317,6 +346,76 @@ async function handleProductsList(chatId: number): Promise<void> {
       text: "Maaf, data produk sedang tidak dapat diambil.",
       parse_mode: "HTML",
       reply_markup: BACK_TO_PRODUCTS_KB,
+    });
+  }
+}
+
+// ── Gallery list ───────────────────────────────────────────────────────────────
+
+async function handleGalleryList(chatId: number): Promise<void> {
+  try {
+    const galleryItems = await getAdminGallery();
+    const activeGallery = galleryItems.filter(g => g.is_active);
+
+    if (activeGallery.length === 0) {
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: "Tidak ada gallery aktif saat ini.",
+        parse_mode: "HTML",
+        reply_markup: BACK_TO_GALLERY_KB,
+      });
+      return;
+    }
+
+    const lines = activeGallery.map((g, i) => {
+      return (
+        `<b>${i + 1}. ${g.title || g.slug}</b>\n` +
+        `Judul: ${g.title || "-"}\n` +
+        `Slug: <code>${g.slug}</code>\n` +
+        `Alt: ${g.alt_text || "-"}\n` +
+        `Status: ${g.is_active ? "Aktif" : "Nonaktif"}\n` +
+        `Gambar: ${g.image_url ? "tersedia" : "tidak tersedia"}`
+      );
+    });
+
+    const header = `<b>🖼️ Daftar Gallery Aktif (${activeGallery.length})</b>\n\n`;
+    const full   = header + lines.join("\n\n");
+    const MAX    = 4000;
+
+    if (full.length <= MAX) {
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: full,
+        parse_mode: "HTML",
+        reply_markup: BACK_TO_GALLERY_KB,
+      });
+      return;
+    }
+
+    const chunks = [];
+    let current = header;
+    for (const line of lines) {
+      const next = current + (current === header ? "" : "\n\n") + line;
+      if (next.length > MAX) { chunks.push(current.trimEnd()); current = line; }
+      else { current = next; }
+    }
+    if (current) chunks.push(current.trimEnd());
+
+    for (let i = 0; i < chunks.length; i++) {
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: chunks[i],
+        parse_mode: "HTML",
+        reply_markup: i === chunks.length - 1 ? BACK_TO_GALLERY_KB : undefined,
+      });
+    }
+  } catch (err) {
+    console.error("[gallery_list]:", err instanceof Error ? err.message : "unknown");
+    await sendTelegramMessage({
+      chat_id: chatId,
+      text: "Maaf, data gallery sedang tidak dapat diambil.",
+      parse_mode: "HTML",
+      reply_markup: BACK_TO_GALLERY_KB,
     });
   }
 }

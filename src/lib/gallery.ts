@@ -39,7 +39,7 @@ function getPool(): Pool {
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 /** Shape of a row returned from public.gallery. */
-interface NeonGalleryRow {
+export interface NeonGalleryRow {
   id: string;
   slug: string;
   title: string;
@@ -96,3 +96,22 @@ export async function getGallery(): Promise<GalleryItem[]> {
   }
 }
 
+
+/**
+ * Returns all gallery items for the CMS, bypassing local fallback merges.
+ * Fetches all rows (active and inactive) ordered by sort_order.
+ */
+export async function getAdminGallery(): Promise<NeonGalleryRow[]> {
+  try {
+    const db = getPool();
+    const result = await db.query<NeonGalleryRow>(`
+      SELECT id, slug, title, image_url, alt_text, sort_order, is_active
+      FROM public.gallery
+      ORDER BY sort_order ASC
+    `);
+    return result.rows;
+  } catch (err) {
+    console.error("[getAdminGallery] failed:", err);
+    throw err;
+  }
+}
