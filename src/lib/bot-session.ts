@@ -1,4 +1,4 @@
-﻿/**
+/**
  * src/lib/bot-session.ts
  *
  * Server-side wizard session store using Neon PostgreSQL.
@@ -24,7 +24,13 @@ export type WizardState =
   | "CONFIRM_CREATE"
   // Product edit
   | "EDIT_WAITING_VALUE"
-  | "EDIT_CONFIRM_VALUE";
+  | "EDIT_CONFIRM_VALUE"
+  // Gallery creation
+  | "GALLERY_WAITING_IMAGE"
+  | "GALLERY_WAITING_TITLE"
+  | "GALLERY_WAITING_ALT"
+  | "GALLERY_WAITING_SLUG"
+  | "GALLERY_CONFIRM";
 
 /** Data for product creation wizard. */
 export interface ProductDraft {
@@ -45,16 +51,27 @@ export interface EditDraft {
   newValue?:     string;
 }
 
+/** Data for gallery creation wizard. */
+export interface GalleryDraft {
+  imageUrl?:    string;   // Vercel Blob URL (public)
+  blobPath?:    string;   // Blob pathname for cleanup on cancel/error
+  title?:       string;
+  altText?:     string;
+  gallerySlug?: string;   // named to avoid collision with ProductDraft.slug
+  sortOrder?:   number;
+}
+
 /**
  * Combined session data — all wizard types share the same JSONB column.
  * All fields are optional so any wizard can write its subset.
  */
-export type SessionData = ProductDraft & EditDraft;
+export type SessionData = ProductDraft & EditDraft & GalleryDraft;
 
 export interface BotSession {
   state: WizardState;
   draft: SessionData;
 }
+
 
 // ── Pool ───────────────────────────────────────────────────────────────────────
 

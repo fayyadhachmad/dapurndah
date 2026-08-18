@@ -1,4 +1,4 @@
-﻿/**
+/**
  * src/app/api/telegram/webhook/route.ts
  *
  * Telegram Bot webhook endpoint.
@@ -37,7 +37,15 @@ import {
   showDeleteProductList,
   handleDeleteCallback,
 } from "@/lib/telegram-delete-product";
+import {
+  startGalleryCreate,
+  handleGalleryPhoto,
+  handleGalleryWizardMessage,
+  handleGalleryCallback,
+  cancelGalleryWizard,
+} from "@/lib/telegram-gallery-wizard";
 import type { TelegramUpdate } from "@/lib/telegram-types";
+
 
 // ── Route config ───────────────────────────────────────────────────────────────
 
@@ -123,10 +131,22 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   const command = text.split("@")[0].toLowerCase();
 
-  // /cancel and /start always override wizard state
+  // /cancel always overrides wizard state (including gallery)
   if (command === "/cancel") {
-    await clearSession(fromId);
-    await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
+    const session = await getSession(fromId);
+    const isGalleryState = session && (
+      session.state === "GALLERY_WAITING_IMAGE" ||
+      session.state === "GALLERY_WAITING_TITLE" ||
+      session.state === "GALLERY_WAITING_ALT"   ||
+      session.state === "GALLERY_WAITING_SLUG"  ||
+      session.state === "GALLERY_CONFIRM"
+    );
+    if (isGalleryState) {
+      await cancelGalleryWizard(chatId, fromId);
+    } else {
+      await clearSession(fromId);
+      await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
+    }
     return;
   }
 
@@ -149,18 +169,57 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
     return;
   }
 
-  // Route text input to active wizard session
+  // ── Photo message handling ─────────────────────────────────────────────────
+  if (msg.photo && msg.photo.length > 0) {
+    const session = await getSession(fromId);
+    if (session?.state === "GALLERY_WAITING_IMAGE") {
+      await handleGalleryPhoto(chatId, fromId, msg.photo);
+    } else {
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: "Kirim foto hanya saat wizard Tambah Gallery aktif. Ketik /start untuk memulai.",
+        parse_mode: "HTML",
+      });
+    }
+    return;
+  }
+
+  // ── Route text input to active wizard session ──────────────────────────────
   const session = await getSession(fromId);
   if (session) {
     switch (session.state) {
+      // Gallery wizard text states
+      case "GALLERY_WAITING_TITLE":
+      case "GALLERY_WAITING_ALT":
+      case "GALLERY_WAITING_SLUG":
+        await handleGalleryWizardMessage(chatId, fromId, text);
+        break;
+      case "GALLERY_WAITING_IMAGE":
+        await sendTelegramMessage({
+          chat_id: chatId,
+          text: "Silakan kirim <b>foto</b> (bukan teks) untuk melanjutkan.",
+          parse_mode: "HTML",
+        });
+        break;
+      case "GALLERY_CONFIRM":
+        await sendTelegramMessage({
+          chat_id: chatId,
+          text: "Silakan gunakan tombol di atas untuk melanjutkan.",
+          parse_mode: "HTML",
+        });
+        break;
+      // Product edit wizard
       case "EDIT_WAITING_VALUE":
         await handleEditWizardMessage(chatId, fromId, text);
         break;
       case "EDIT_CONFIRM_VALUE":
       case "WAITING_ACTIVE":
       case "CONFIRM_CREATE":
-        // These states only accept inline button input
-        await sendTelegramMessage({ chat_id: chatId, text: "Silakan gunakan tombol di atas untuk melanjutkan.", parse_mode: "HTML" });
+        await sendTelegramMessage({
+          chat_id: chatId,
+          text: "Silakan gunakan tombol di atas untuk melanjutkan.",
+          parse_mode: "HTML",
+        });
         break;
       default:
         // Product creation wizard states
@@ -171,6 +230,8 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   await sendMainMenu(chatId);
 }
+
+
 
 // ── Callback query handler ─────────────────────────────────────────────────────
 
@@ -201,6 +262,9 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   // Product delete flow
   if (await handleDeleteCallback(chatId, fromId, data)) return;
 
+  // Gallery creation wizard callbacks
+  if (await handleGalleryCallback(chatId, fromId, data)) return;
+
   // ── Main switch ───────────────────────────────────────────────────────────────
 
   switch (data) {
@@ -211,7 +275,7 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
     case "menu_products":
       await sendTelegramMessage({
         chat_id: chatId,
-        text: "<b>📦 Kelola Produk</b>\n\nPilih aksi:",
+        text: "<b>\u{1F4E6} Kelola Produk</b>\n\nPilih aksi:",
         parse_mode: "HTML",
         reply_markup: productsMenuKeyboard(),
       });
@@ -236,7 +300,7 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
     case "menu_gallery":
       await sendTelegramMessage({
         chat_id: chatId,
-        text: "<b>🖼️ Kelola Gallery</b>\n\nPilih aksi:",
+        text: "<b>\u{1F5BC}\uFE0F Kelola Gallery</b>\n\nPilih aksi:",
         parse_mode: "HTML",
         reply_markup: galleryMenuKeyboard(),
       });
@@ -247,6 +311,9 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "gallery_create":
+      await startGalleryCreate(chatId, fromId);
+      break;
+
     case "gallery_edit":
     case "gallery_delete":
       await sendTelegramMessage({

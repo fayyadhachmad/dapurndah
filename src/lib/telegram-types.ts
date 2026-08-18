@@ -1,4 +1,4 @@
-﻿/**
+/**
  * src/lib/telegram-types.ts
  *
  * Minimal TypeScript types for the Telegram Bot API.
@@ -39,6 +39,16 @@ export interface InlineKeyboardMarkup {
   inline_keyboard: InlineKeyboardButton[][];
 }
 
+// ── Photo ──────────────────────────────────────────────────────────────────────
+
+export interface TelegramPhotoSize {
+  file_id:        string;
+  file_unique_id: string;
+  width:          number;
+  height:         number;
+  file_size?:     number;
+}
+
 // ── Message ────────────────────────────────────────────────────────────────────
 
 export interface TelegramMessage {
@@ -47,8 +57,10 @@ export interface TelegramMessage {
   chat: TelegramChat;
   date: number;
   text?: string;
+  photo?: TelegramPhotoSize[];
   reply_markup?: InlineKeyboardMarkup;
 }
+
 
 // ── Callback query ─────────────────────────────────────────────────────────────
 
