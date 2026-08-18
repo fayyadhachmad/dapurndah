@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { businessConfig, buildWhatsappUrl } from "@/config/business";
 import { images } from "@/config/images";
 import { MessageCircle, MapPin, Clock, Mail } from "lucide-react";
+import { type BusinessConfig } from "@/lib/settings";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
 const footerNavItems = [
   { label: "Beranda", href: "#beranda" },
@@ -30,25 +31,25 @@ const TikTokSVG = () => (
   </svg>
 );
 
-const socialLinks = [
-  {
-    label: "WhatsApp",
-    href: buildWhatsappUrl("Halo Dapur N'dah!"),
-    icon: WhatsAppSVG,
-  },
-  {
-    label: "Instagram",
-    href: businessConfig.instagram,
-    icon: InstagramSVG,
-  },
-  {
-    label: "TikTok",
-    href: businessConfig.tiktok,
-    icon: TikTokSVG,
-  },
-];
+export default function Footer({ config }: { config: BusinessConfig }) {
+  const socialLinks = [
+    {
+      label: "WhatsApp",
+      href: buildWhatsappUrlFromNumber(config.whatsapp, "Halo Dapur N'dah!"),
+      icon: WhatsAppSVG,
+    },
+    {
+      label: "Instagram",
+      href: config.instagram,
+      icon: InstagramSVG,
+    },
+    {
+      label: "TikTok",
+      href: config.tiktok,
+      icon: TikTokSVG,
+    },
+  ];
 
-export default function Footer() {
   return (
     <footer className="w-full bg-surface-container-high" aria-labelledby="footer-heading">
       <h2 id="footer-heading" className="sr-only">Footer</h2>
@@ -62,7 +63,7 @@ export default function Footer() {
                 <div className="relative w-16 h-16 flex-shrink-0">
                   <Image
                     src={images.logo.main}
-                    alt="Logo Dapur N'dah"
+                    alt={`Logo ${config.name}`}
                     fill
                     className="object-contain"
                     sizes="64px"
@@ -70,15 +71,15 @@ export default function Footer() {
                 </div>
                 <div>
                   <h3 className="font-headline text-headline-md-mobile text-primary leading-tight">
-                    {businessConfig.name}
+                    {config.name}
                   </h3>
                   <p className="font-label text-label-caps text-secondary uppercase tracking-widest text-[10px]">
-                    {businessConfig.tagline}
+                    {config.tagline}
                   </p>
                 </div>
               </div>
               <p className="font-body text-body-md text-on-surface-variant max-w-sm leading-relaxed">
-                {businessConfig.description}
+                {config.description}
               </p>
             </div>
             {/* Social links */}
@@ -89,7 +90,7 @@ export default function Footer() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Kunjungi ${label} Dapur N'dah`}
+                  aria-label={`Kunjungi ${label} ${config.name}`}
                   className="w-10 h-10 rounded-full bg-surface flex items-center justify-center text-primary hover:bg-secondary hover:text-on-secondary transition-all hover:-translate-y-1 shadow-sm"
                 >
                   <Icon />
@@ -123,11 +124,11 @@ export default function Footer() {
             </h3>
             <div className="flex flex-col gap-3">
               <a
-                href={buildWhatsappUrl("Halo Dapur N'dah!")}
+                href={buildWhatsappUrlFromNumber(config.whatsapp, "Halo Dapur N'dah!")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-3 text-on-surface-variant group"
-                aria-label={`Hubungi via WhatsApp ${businessConfig.whatsappDisplay}`}
+                aria-label={`Hubungi via WhatsApp ${config.whatsappDisplay}`}
               >
                 <MessageCircle
                   className="h-5 w-5 text-secondary flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform"
@@ -135,7 +136,7 @@ export default function Footer() {
                   aria-hidden="true"
                 />
                 <span className="font-body text-body-md group-hover:text-secondary transition-colors">
-                  {businessConfig.whatsappDisplay}
+                  {config.whatsappDisplay}
                 </span>
               </a>
 
@@ -145,7 +146,7 @@ export default function Footer() {
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <span className="font-body text-body-md">{businessConfig.address}</span>
+                <span className="font-body text-body-md">{config.address}</span>
               </div>
 
               <div className="flex items-start gap-3 text-on-surface-variant">
@@ -154,11 +155,11 @@ export default function Footer() {
                   strokeWidth={1.5}
                   aria-hidden="true"
                 />
-                <span className="font-body text-body-md">{businessConfig.openingHours}</span>
+                <span className="font-body text-body-md">{config.openingHours}</span>
               </div>
 
               <a
-                href={`mailto:${businessConfig.email}`}
+                href={`mailto:${config.email}`}
                 className="flex items-start gap-3 text-on-surface-variant group"
               >
                 <Mail
@@ -167,7 +168,7 @@ export default function Footer() {
                   aria-hidden="true"
                 />
                 <span className="font-body text-body-md group-hover:text-secondary transition-colors">
-                  {businessConfig.email}
+                  {config.email}
                 </span>
               </a>
             </div>
@@ -177,7 +178,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="pt-8 border-t border-outline-variant/40 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="font-label text-label-caps text-on-surface-variant/70 text-center sm:text-left">
-            © {businessConfig.year} {businessConfig.name}. Artisan Homemade Bakery.
+            © {config.year} {config.name}. Artisan Homemade Bakery.
           </p>
           <p className="font-label text-label-caps text-on-surface-variant/50 text-center sm:text-right text-[11px]">
             Dibuat dengan ❤️ untuk pelanggan setia kami

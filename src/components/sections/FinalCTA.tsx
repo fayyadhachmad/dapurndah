@@ -1,7 +1,7 @@
-import { buildWhatsappUrl } from "@/config/business";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 import { MessageCircle, BadgeCheck, Star, Clock } from "lucide-react";
 
-export default function FinalCTA() {
+export default function FinalCTA({ whatsapp }: { whatsapp: string }) {
   return (
     <section
       className="w-full py-16 lg:py-24 bg-primary relative overflow-hidden"
@@ -28,7 +28,7 @@ export default function FinalCTA() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
-            href={buildWhatsappUrl("Halo Dapur N'dah, saya ingin memesan kue! 🍰")}
+            href={buildWhatsappUrlFromNumber(whatsapp, "Halo Dapur N'dah, saya ingin memesan kue! 🍰")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 bg-on-primary text-primary px-8 py-4 rounded-2xl font-body font-semibold text-title-sm shadow-xl hover:bg-on-primary/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl"

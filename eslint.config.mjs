@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // One-off utility and migration scripts — not part of the Next.js app:
+    "scripts/**",
   ]),
 ]);
 

@@ -4,12 +4,12 @@ import { useState } from "react";
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { products, productCategories } from "@/data/products";
-import { buildWhatsappUrl } from "@/config/business";
+import { type Product, type ProductCategory } from "@/data/products";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 import { ShoppingBag, ArrowRight } from "lucide-react";
 
 interface ProductCardProps {
-  product: typeof products[number];
+  product: Product;
   onOrderClick: (productName: string) => void;
 }
 
@@ -79,10 +79,18 @@ function ProductCard({ product, onOrderClick }: ProductCardProps) {
 }
 
 interface FeaturedProductsProps {
+  products: Product[];
+  productCategories: ProductCategory[];
+  whatsapp: string;
   onSelectProduct?: (productName: string) => void;
 }
 
-export default function FeaturedProducts({ onSelectProduct }: FeaturedProductsProps) {
+export default function FeaturedProducts({
+  products,
+  productCategories,
+  whatsapp,
+  onSelectProduct,
+}: FeaturedProductsProps) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
 
   const filteredProducts =
@@ -96,7 +104,7 @@ export default function FeaturedProducts({ onSelectProduct }: FeaturedProductsPr
       const formEl = document.getElementById("pesan");
       if (formEl) formEl.scrollIntoView({ behavior: "smooth" });
     } else {
-      const url = buildWhatsappUrl(`Halo Dapur N'dah, saya mau pesan ${productName} 🍰`);
+      const url = buildWhatsappUrlFromNumber(whatsapp, `Halo Dapur N'dah, saya mau pesan ${productName} 🍰`);
       window.open(url, "_blank", "noopener,noreferrer");
     }
   };

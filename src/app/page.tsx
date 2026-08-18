@@ -1,42 +1,27 @@
-"use client";
+import HomeClient from "./HomeClient";
+import { getProducts, getProductCategories } from "@/lib/products";
+import { getGallery } from "@/lib/gallery";
+import { getSiteSettings } from "@/lib/settings";
 
-import { useState } from "react";
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
-import Hero from "@/components/sections/Hero";
-import About from "@/components/sections/About";
-import FeaturedProducts from "@/components/sections/FeaturedProducts";
-import CustomCake from "@/components/sections/CustomCake";
-import WhyChooseUs from "@/components/sections/WhyChooseUs";
-import Gallery from "@/components/sections/Gallery";
-import Testimonials from "@/components/sections/Testimonials";
-import OrderForm from "@/components/sections/OrderForm";
-import Location from "@/components/sections/Location";
-import FinalCTA from "@/components/sections/FinalCTA";
+// Revalidate every 60 s so fresh product data is served without a cold deploy.
+// Remove or set to 0 to always render dynamically.
+export const revalidate = 60;
 
-export default function Home() {
-  const [selectedProduct, setSelectedProduct] = useState<string>("");
+export default async function Home() {
+  const [products, galleryItems, settings] = await Promise.all([
+    getProducts(),
+    getGallery(),
+    getSiteSettings(),
+  ]);
 
-  const handleProductSelect = (productName: string) => {
-    setSelectedProduct(productName);
-  };
+  const productCategories = getProductCategories();
 
   return (
-    <>
-      <Navbar />
-      <main id="main-content">
-        <Hero />
-        <About />
-        <FeaturedProducts onSelectProduct={handleProductSelect} />
-        <CustomCake />
-        <WhyChooseUs />
-        <Gallery />
-        <Testimonials />
-        <OrderForm selectedProduct={selectedProduct} />
-        <Location />
-        <FinalCTA />
-      </main>
-      <Footer />
-    </>
+    <HomeClient
+      products={products}
+      productCategories={productCategories}
+      galleryItems={galleryItems}
+      settings={settings}
+    />
   );
 }

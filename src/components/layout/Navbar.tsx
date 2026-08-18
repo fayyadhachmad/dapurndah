@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { businessConfig, buildWhatsappUrl } from "@/config/business";
 import { images } from "@/config/images";
 import { MessageCircle, Menu, X } from "lucide-react";
+import { type BusinessConfig } from "@/lib/settings";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
 const navItems = [
   { label: "Beranda", href: "#beranda" },
@@ -14,7 +15,7 @@ const navItems = [
   { label: "Kontak", href: "#kontak" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ config }: { config: BusinessConfig }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("beranda");
@@ -58,6 +59,8 @@ export default function Navbar() {
   };
 
   const getSectionFromHref = (href: string) => href.replace("#", "");
+  
+  const whatsappUrl = buildWhatsappUrlFromNumber(config.whatsapp, "Halo Dapur N'dah, saya ingin bertanya tentang produk.");
 
   return (
     <>
@@ -88,7 +91,7 @@ export default function Navbar() {
               />
             </div>
             <span className="font-headline text-headline-md-mobile text-primary tracking-tight group-hover:text-secondary transition-colors hidden sm:block">
-              {businessConfig.name}
+              {config.name}
             </span>
           </a>
 
@@ -118,7 +121,7 @@ export default function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-4">
             <a
-              href={buildWhatsappUrl("Halo Dapur N'dah, saya ingin bertanya tentang produk.")}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="animate-pulse-ring inline-flex items-center gap-2 bg-secondary text-on-secondary px-5 py-2.5 rounded-full font-label text-label-caps uppercase tracking-widest hover:bg-secondary/90 transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
@@ -190,7 +193,7 @@ export default function Navbar() {
 
           <div className="mt-auto pt-6 border-t border-outline-variant/30">
             <a
-              href={buildWhatsappUrl("Halo Dapur N'dah, saya ingin bertanya tentang produk.")}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full bg-secondary text-on-secondary px-6 py-4 rounded-2xl font-label text-label-caps uppercase tracking-widest hover:bg-secondary/90 transition-all"

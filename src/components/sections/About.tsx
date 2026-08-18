@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { buildWhatsappUrl } from "@/config/business";
 import { images } from "@/config/images";
 import { ChefHat, ShieldCheck, Heart, MessageCircle } from "lucide-react";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
 const features = [
   {
@@ -23,7 +23,7 @@ const features = [
   },
 ];
 
-export default function About() {
+export default function About({ whatsapp }: { whatsapp: string }) {
   return (
     <section
       id="tentang"
@@ -99,7 +99,7 @@ export default function About() {
 
               <div className="flex flex-wrap gap-4 pt-4">
                 <a
-                  href={buildWhatsappUrl("Halo Dapur N'dah, saya ingin tahu lebih lanjut tentang kalian.")}
+                  href={buildWhatsappUrlFromNumber(whatsapp, "Halo Dapur N'dah, saya ingin tahu lebih lanjut tentang kalian.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-2xl font-body font-semibold text-body-md shadow-md shadow-primary/20 hover:bg-primary/90 transition-all hover:-translate-y-0.5"

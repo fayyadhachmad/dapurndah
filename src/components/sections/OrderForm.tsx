@@ -3,9 +3,9 @@
 import { useState, useMemo } from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { products } from "@/data/products";
-import { businessConfig, buildWhatsappUrl } from "@/config/business";
 import { AlertCircle, Loader2, MessageCircle } from "lucide-react";
+import { type Product } from "@/data/products";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
 interface FormData {
   nama: string;
@@ -46,6 +46,9 @@ function formatDateID(dateStr: string): string {
 }
 
 interface OrderFormProps {
+  products: Product[];
+  whatsapp: string;
+  whatsappDisplay: string;
   selectedProduct?: string;
 }
 
@@ -63,7 +66,7 @@ function FieldError({ id, message }: { id: string; message: string }) {
   );
 }
 
-export default function OrderForm({ selectedProduct }: OrderFormProps) {
+export default function OrderForm({ products, whatsapp, whatsappDisplay, selectedProduct }: OrderFormProps) {
   // Computed client-side only to avoid SSR/client date mismatch
   const today = useMemo(() => new Date().toISOString().split("T")[0], []);
 
@@ -143,7 +146,7 @@ Terima kasih.`;
     setIsSubmitting(true);
     try {
       const message = buildMessage();
-      const url = buildWhatsappUrl(message);
+      const url = buildWhatsappUrlFromNumber(whatsapp, message);
       window.open(url, "_blank", "noopener,noreferrer");
       setTimeout(() => {
         setForm({ nama: "", whatsapp: "", jenisPesanan: "", produk: "", jumlah: "1", tanggal: "", detail: "", catatan: "" });
@@ -348,7 +351,7 @@ Terima kasih.`;
                 <p className="font-body text-body-md text-on-surface-variant text-sm text-center sm:text-left">
                   Pesanan akan dikirim ke WhatsApp{" "}
                   <span className="text-secondary font-semibold">
-                    {businessConfig.whatsappDisplay}
+                    {whatsappDisplay}
                   </span>
                 </p>
               </div>

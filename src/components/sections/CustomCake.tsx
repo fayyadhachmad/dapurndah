@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { buildWhatsappUrl } from "@/config/business";
 import { images } from "@/config/images";
 import { CheckCircle2, PartyPopper, MessageCircle } from "lucide-react";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
 const customFeatures = [
   "Tema sesuai keinginan Anda",
@@ -14,7 +14,7 @@ const customFeatures = [
   "Konsultasi gratis via WhatsApp",
 ];
 
-export default function CustomCake() {
+export default function CustomCake({ whatsapp }: { whatsapp: string }) {
   return (
     <section
       id="custom-cake"
@@ -60,7 +60,8 @@ export default function CustomCake() {
               </blockquote>
 
               <a
-                href={buildWhatsappUrl(
+                href={buildWhatsappUrlFromNumber(
+                  whatsapp,
                   "Halo Dapur N'dah, saya ingin konsultasi tentang custom cake 🎂"
                 )}
                 target="_blank"

@@ -1,7 +1,8 @@
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { businessConfig, buildWhatsappUrl } from "@/config/business";
 import { MapPin, Clock, Mail } from "lucide-react";
+import { type BusinessConfig } from "@/lib/settings";
+import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
 // Brand icon SVGs (not in Lucide)
 const WhatsAppSVG = () => (
@@ -22,7 +23,7 @@ const TikTokSVG = () => (
   </svg>
 );
 
-export default function Location() {
+export default function Location({ config }: { config: BusinessConfig }) {
   return (
     <section
       id="kontak"
@@ -47,54 +48,54 @@ export default function Location() {
             <div className="flex flex-col gap-6">
               {/* WhatsApp */}
               <a
-                href={buildWhatsappUrl("Halo Dapur N'dah!")}
+                href={buildWhatsappUrlFromNumber(config.whatsapp, "Halo Dapur N'dah!")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-4 p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/20 hover:shadow-md hover:-translate-y-1 transition-all group"
-                aria-label={`Hubungi via WhatsApp ${businessConfig.whatsappDisplay}`}
+                aria-label={`Hubungi via WhatsApp ${config.whatsappDisplay}`}
               >
                 <div className="w-12 h-12 rounded-xl bg-[#25D366]/10 flex items-center justify-center flex-shrink-0 group-hover:bg-[#25D366]/20 transition-colors">
                   <WhatsAppSVG />
                 </div>
                 <div>
                   <p className="font-body font-semibold text-title-sm text-on-surface mb-0.5">WhatsApp</p>
-                  <p className="font-body text-body-md text-on-surface-variant">{businessConfig.whatsappDisplay}</p>
+                  <p className="font-body text-body-md text-on-surface-variant">{config.whatsappDisplay}</p>
                   <p className="font-label text-label-caps text-secondary uppercase tracking-wider text-[10px] mt-1">Klik untuk chat langsung</p>
                 </div>
               </a>
 
               {/* Instagram */}
               <a
-                href={businessConfig.instagram}
+                href={config.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-4 p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/20 hover:shadow-md hover:-translate-y-1 transition-all group"
-                aria-label={`Kunjungi Instagram ${businessConfig.instagramHandle}`}
+                aria-label={`Kunjungi Instagram ${config.instagramHandle}`}
               >
                 <div className="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center flex-shrink-0 group-hover:bg-pink-500/20 transition-colors">
                   <InstagramSVG />
                 </div>
                 <div>
                   <p className="font-body font-semibold text-title-sm text-on-surface mb-0.5">Instagram</p>
-                  <p className="font-body text-body-md text-on-surface-variant">{businessConfig.instagramHandle}</p>
+                  <p className="font-body text-body-md text-on-surface-variant">{config.instagramHandle}</p>
                   <p className="font-label text-label-caps text-secondary uppercase tracking-wider text-[10px] mt-1">Follow untuk update produk</p>
                 </div>
               </a>
 
               {/* TikTok */}
               <a
-                href={businessConfig.tiktok}
+                href={config.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-4 p-5 bg-surface-container-lowest rounded-2xl border border-outline-variant/20 hover:shadow-md hover:-translate-y-1 transition-all group"
-                aria-label={`Kunjungi TikTok ${businessConfig.tiktokHandle}`}
+                aria-label={`Kunjungi TikTok ${config.tiktokHandle}`}
               >
                 <div className="w-12 h-12 rounded-xl bg-on-surface/5 flex items-center justify-center flex-shrink-0">
                   <TikTokSVG />
                 </div>
                 <div>
                   <p className="font-body font-semibold text-title-sm text-on-surface mb-0.5">TikTok</p>
-                  <p className="font-body text-body-md text-on-surface-variant">{businessConfig.tiktokHandle}</p>
+                  <p className="font-body text-body-md text-on-surface-variant">{config.tiktokHandle}</p>
                   <p className="font-label text-label-caps text-secondary uppercase tracking-wider text-[10px] mt-1">Tonton proses pembuatan kue</p>
                 </div>
               </a>
@@ -106,15 +107,15 @@ export default function Location() {
                 </div>
                 <div>
                   <p className="font-body font-semibold text-title-sm text-on-surface mb-0.5">Alamat</p>
-                  <p className="font-body text-body-md text-on-surface-variant">{businessConfig.address}</p>
+                  <p className="font-body text-body-md text-on-surface-variant">{config.address}</p>
                   <p className="flex items-center gap-1.5 font-body text-body-md text-on-surface-variant mt-1">
                     <Clock className="h-4 w-4 text-primary flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    {businessConfig.openingHours}
+                    {config.openingHours}
                   </p>
                   <p className="flex items-center gap-1.5 font-body text-body-md text-on-surface-variant mt-1">
                     <Mail className="h-4 w-4 text-primary flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                    <a href={`mailto:${businessConfig.email}`} className="hover:text-secondary transition-colors">
-                      {businessConfig.email}
+                    <a href={`mailto:${config.email}`} className="hover:text-secondary transition-colors">
+                      {config.email}
                     </a>
                   </p>
                 </div>
@@ -126,15 +127,15 @@ export default function Location() {
           <ScrollReveal delay={200}>
             <div className="w-full h-[350px] lg:h-[500px] rounded-2xl overflow-hidden border border-outline-variant/20 shadow-sm">
               <iframe
-                src={businessConfig.googleMapsUrl}
+                src={config.googleMapsUrl}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title={`Peta lokasi ${businessConfig.name} di ${businessConfig.googleMapsLocation}`}
-                aria-label={`Peta Google Maps lokasi ${businessConfig.name}`}
+                title={`Peta lokasi ${config.name} di ${config.googleMapsLocation}`}
+                aria-label={`Peta Google Maps lokasi ${config.name}`}
               />
             </div>
           </ScrollReveal>

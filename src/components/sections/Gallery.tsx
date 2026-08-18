@@ -4,11 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { galleryItems } from "@/data/gallery";
+import { type GalleryItem } from "@/data/gallery";
 import { ZoomIn, X } from "lucide-react";
 
-export default function Gallery() {
-  const [lightbox, setLightbox] = useState<typeof galleryItems[number] | null>(null);
+export default function Gallery({ galleryItems }: { galleryItems: GalleryItem[] }) {
+  const [lightbox, setLightbox] = useState<GalleryItem | null>(null);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") setLightbox(null);
