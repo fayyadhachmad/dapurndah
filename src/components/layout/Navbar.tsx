@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { businessConfig, buildWhatsappUrl } from "@/config/business";
+import { images } from "@/config/images";
 import { MessageCircle, Menu, X } from "lucide-react";
 
 const navItems = [
@@ -78,7 +79,7 @@ export default function Navbar() {
           >
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image
-                src="/images/logo/logo.webp"
+                src={images.logo.main}
                 alt="Logo Dapur N'dah"
                 fill
                 className="object-contain"

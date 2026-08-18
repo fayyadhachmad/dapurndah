@@ -1,11 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { testimonials } from "@/data/testimonials";
 import { Star, ChevronLeft, ChevronRight } from "lucide-react";
+
+// ─── InitialAvatar ────────────────────────────────────────────────────────────
+
+const avatarPalettes = [
+  { bg: "bg-secondary-container",    text: "text-on-secondary-container" },
+  { bg: "bg-primary-fixed",          text: "text-on-primary-fixed-variant" },
+  { bg: "bg-tertiary-fixed",         text: "text-on-tertiary-fixed-variant" },
+  { bg: "bg-secondary-fixed-dim",    text: "text-on-secondary-fixed" },
+] as const;
+
+function InitialAvatar({ name, index }: { name: string; index: number }) {
+  const initial = name.trim().charAt(0).toUpperCase() || "?";
+  const { bg, text } = avatarPalettes[index % avatarPalettes.length];
+  return (
+    <div
+      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${bg} ${text} font-body font-semibold text-base select-none`}
+      aria-hidden="true"
+    >
+      {initial}
+    </div>
+  );
+}
+
+// ─── StarRating ───────────────────────────────────────────────────────────────
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -27,12 +50,15 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
+// ─── Testimonials ─────────────────────────────────────────────────────────────
+
 export default function Testimonials() {
   const [activeIdx, setActiveIdx] = useState(0);
 
   const prev = () =>
     setActiveIdx((i) => (i - 1 + testimonials.length) % testimonials.length);
-  const next = () => setActiveIdx((i) => (i + 1) % testimonials.length);
+  const next = () =>
+    setActiveIdx((i) => (i + 1) % testimonials.length);
 
   return (
     <section
@@ -59,38 +85,17 @@ export default function Testimonials() {
               <article className="flex flex-col bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/20 hover:-translate-y-2 hover:shadow-lg transition-all duration-300 h-full">
                 <StarRating rating={t.rating} />
 
-                <blockquote className="mt-4 mb-6 flex-grow">
-                  <p className="font-body text-body-md text-on-surface-variant leading-relaxed line-clamp-3">
+                <blockquote className="mt-4 flex-grow">
+                  <p className="font-body text-body-md text-on-surface-variant leading-relaxed line-clamp-4">
                     &ldquo;{t.review}&rdquo;
                   </p>
                 </blockquote>
 
-                {t.product && (
-                  <div className="mb-4">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container/40 font-label text-label-caps text-secondary uppercase tracking-wider text-[10px]">
-                      {t.product}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-3 pt-4 border-t border-outline-variant/30">
-                  <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-                    <Image
-                      src={t.avatar}
-                      alt={t.name}
-                      fill
-                      className="object-cover"
-                      sizes="40px"
-                    />
-                  </div>
-                  <div>
-                    <p className="font-body font-semibold text-body-md text-on-surface">
-                      {t.name}
-                    </p>
-                    <p className="font-label text-label-caps text-on-surface-variant text-[10px]">
-                      {t.date}
-                    </p>
-                  </div>
+                <div className="flex items-center gap-3 pt-5 mt-5 border-t border-outline-variant/30">
+                  <InitialAvatar name={t.name} index={i} />
+                  <p className="font-body font-semibold text-body-md text-on-surface">
+                    {t.name}
+                  </p>
                 </div>
               </article>
             </ScrollReveal>
@@ -102,42 +107,21 @@ export default function Testimonials() {
           <article className="flex flex-col bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/20 shadow-sm">
             <StarRating rating={testimonials[activeIdx].rating} />
 
-            <blockquote className="mt-4 mb-6">
+            <blockquote className="mt-4">
               <p className="font-body text-body-md text-on-surface-variant leading-relaxed">
                 &ldquo;{testimonials[activeIdx].review}&rdquo;
               </p>
             </blockquote>
 
-            {testimonials[activeIdx].product && (
-              <div className="mb-4">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container/40 font-label text-label-caps text-secondary uppercase tracking-wider text-[10px]">
-                  {testimonials[activeIdx].product}
-                </span>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3 pt-4 border-t border-outline-variant/30">
-              <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-                <Image
-                  src={testimonials[activeIdx].avatar}
-                  alt={testimonials[activeIdx].name}
-                  fill
-                  className="object-cover"
-                  sizes="40px"
-                />
-              </div>
-              <div>
-                <p className="font-body font-semibold text-body-md text-on-surface">
-                  {testimonials[activeIdx].name}
-                </p>
-                <p className="font-label text-label-caps text-on-surface-variant text-[10px]">
-                  {testimonials[activeIdx].date}
-                </p>
-              </div>
+            <div className="flex items-center gap-3 pt-5 mt-5 border-t border-outline-variant/30">
+              <InitialAvatar name={testimonials[activeIdx].name} index={activeIdx} />
+              <p className="font-body font-semibold text-body-md text-on-surface">
+                {testimonials[activeIdx].name}
+              </p>
             </div>
           </article>
 
-          {/* Controls */}
+          {/* Carousel controls */}
           <div className="flex items-center justify-center gap-4 mt-6">
             <button
               onClick={prev}

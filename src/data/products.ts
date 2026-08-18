@@ -1,3 +1,5 @@
+import { images } from "@/config/images";
+
 export interface Product {
   id: string;
   name: string;
@@ -22,7 +24,7 @@ export const products: Product[] = [
       "Cokelat pekat yang meleleh di mulut dengan topping sea salt yang menyeimbangkan rasa manisnya.",
     price: 45000,
     priceDisplay: "Rp 45.000",
-    image: "/images/products/brownies.webp",
+    image: images.products.brownies,
     badge: "BEST SELLER",
     badgeType: "secondary",
     slug: "classic-fudgy-brownies",
@@ -36,7 +38,7 @@ export const products: Product[] = [
       "Tekstur renyah di luar, lembut di dalam dengan potongan cokelat Belgia premium yang melimpah.",
     price: 35000,
     priceDisplay: "Rp 35.000",
-    image: "/images/products/cookies.webp",
+    image: images.products.cookies,
     badge: "NEW",
     badgeType: "primary",
     slug: "chunky-choco-cookies",
@@ -50,7 +52,7 @@ export const products: Product[] = [
       "Perpaduan sponge cake lembut, krim segar, dan buah beri pilihan dalam satu kemasan cantik. Cocok untuk hadiah.",
     price: 50000,
     priceDisplay: "Rp 50.000",
-    image: "/images/products/dessert-box.webp",
+    image: images.products.dessertBox,
     slug: "berry-delight-box",
   },
   {
@@ -62,7 +64,7 @@ export const products: Product[] = [
       "Kue ulang tahun custom sesuai tema dan keinginan Anda. Tersedia berbagai ukuran dan rasa.",
     price: 250000,
     priceDisplay: "Mulai Rp 250.000",
-    image: "/images/products/brownies.webp",
+    image: images.products.brownies,
     badge: "LIMITED",
     badgeType: "secondary",
     slug: "custom-birthday-cake",
@@ -76,7 +78,7 @@ export const products: Product[] = [
       "Kue nastar dengan selai nanas pilihan, tekstur lembut dan gurih yang meleleh di mulut.",
     price: 85000,
     priceDisplay: "Rp 85.000",
-    image: "/images/products/cookies.webp",
+    image: images.products.cookies,
     badge: "BEST SELLER",
     badgeType: "secondary",
     slug: "nastar-premium",
@@ -90,7 +92,7 @@ export const products: Product[] = [
       "Kue lapis legit dengan lapisan sempurna, aroma rempah yang khas dan rasa yang autentik.",
     price: 180000,
     priceDisplay: "Rp 180.000",
-    image: "/images/products/dessert-box.webp",
+    image: images.products.dessertBox,
     slug: "lapis-legit",
   },
 ];
@@ -101,21 +103,21 @@ export const productCategories = [
     label: "Kue Ulang Tahun",
     description: "Custom cake untuk momen spesial",
     icon: "🎂",
-    image: "/images/products/brownies.webp",
+    image: images.products.brownies,
   },
   {
     id: "kue-kering",
     label: "Kue Kering",
     description: "Renyah dan tahan lama",
     icon: "🍪",
-    image: "/images/products/cookies.webp",
+    image: images.products.cookies,
   },
   {
     id: "kue-basah",
     label: "Kue Basah",
     description: "Lezat dan fresh setiap hari",
     icon: "🍰",
-    image: "/images/products/dessert-box.webp",
+    image: images.products.dessertBox,
   },
 ];
 

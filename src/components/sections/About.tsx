@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { buildWhatsappUrl } from "@/config/business";
+import { images } from "@/config/images";
 import { ChefHat, ShieldCheck, Heart, MessageCircle } from "lucide-react";
 
 const features = [
@@ -35,7 +36,7 @@ export default function About() {
           <ScrollReveal className="relative">
             <div className="relative w-full aspect-square rounded-[2rem] overflow-hidden shadow-xl shadow-primary/10">
               <Image
-                src="/images/hero/hero-main.webp"
+                src={images.about.main}
                 alt="Dapur N'dah — Proses pembuatan kue homemade"
                 fill
                 className="object-cover"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { images } from "@/config/images";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://dapurndah.vercel.app"),
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     siteName: "Dapur N'dah",
     images: [
       {
-        url: "/images/hero/hero-main.webp",
+        url: images.hero.main,
         width: 1200,
         height: 630,
         alt: "Dapur N'dah — Artisan Homemade Bakery",
@@ -31,15 +32,15 @@ export const metadata: Metadata = {
     title: "Dapur N'dah — Kue Homemade untuk Setiap Momen",
     description:
       "Kue ulang tahun, kue kering, kue basah, dan custom cake untuk berbagai momen spesial.",
-    images: ["/images/hero/hero-main.webp"],
+    images: [images.hero.main],
   },
   robots: {
     index: true,
     follow: true,
   },
   icons: {
-    icon: "/images/logo/logo.webp",
-    apple: "/images/logo/logo.webp",
+    icon: images.logo.main,
+    apple: images.logo.main,
   },
 };
 

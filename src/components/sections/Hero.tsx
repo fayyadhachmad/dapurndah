@@ -1,5 +1,13 @@
 import Image from "next/image";
 import { Sparkles, ArrowRight } from "lucide-react";
+import { images } from "@/config/images";
+
+// Social proof avatar initials — derived from real customer names
+const socialProofAvatars = [
+  { initial: "S", bg: "bg-secondary-container",  text: "text-on-secondary-container" },
+  { initial: "B", bg: "bg-primary-fixed",         text: "text-on-primary-fixed-variant" },
+  { initial: "D", bg: "bg-tertiary-fixed",        text: "text-on-tertiary-fixed-variant" },
+];
 
 export default function Hero() {
   return (
@@ -71,32 +79,24 @@ export default function Hero() {
 
             {/* Social proof */}
             <div className="flex items-center gap-6 mt-8 pt-8 border-t border-outline-variant/30 animate-fade-up delay-400">
-              {/* Avatars */}
-              <div className="flex -space-x-4">
-                {[
-                  { src: "/images/testimonials/avatar1.webp", alt: "Pelanggan 1" },
-                  { src: "/images/testimonials/avatar2.webp", alt: "Pelanggan 2" },
-                  { src: "/images/testimonials/avatar3.webp", alt: "Pelanggan 3" },
-                ].map((avatar, i) => (
+              {/* Initial avatars */}
+              <div className="flex -space-x-3">
+                {socialProofAvatars.map(({ initial, bg, text }) => (
                   <div
-                    key={i}
-                    className="w-12 h-12 rounded-full border-2 border-surface overflow-hidden shadow-sm hover:-translate-y-1 transition-transform relative"
+                    key={initial}
+                    className={`w-10 h-10 rounded-full border-2 border-surface shadow-sm flex items-center justify-center shrink-0 font-body font-semibold text-sm select-none ${bg} ${text}`}
+                    aria-hidden="true"
                   >
-                    <Image
-                      src={avatar.src}
-                      alt={avatar.alt}
-                      fill
-                      className="object-cover"
-                      sizes="48px"
-                    />
+                    {initial}
                   </div>
                 ))}
-                <div className="w-12 h-12 rounded-full border-2 border-surface bg-secondary text-on-secondary flex items-center justify-center font-label text-label-caps shadow-sm text-xs">
+                {/* Rating bubble */}
+                <div className="w-10 h-10 rounded-full border-2 border-surface bg-secondary text-on-secondary flex items-center justify-center font-label shadow-sm text-xs select-none">
                   4.9+
                 </div>
               </div>
 
-              {/* Rating */}
+              {/* Rating text */}
               <div className="flex flex-col">
                 <div className="flex items-center gap-0.5" aria-label="Rating 5 bintang">
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -121,7 +121,7 @@ export default function Hero() {
           <div className="col-span-1 lg:col-span-7 order-1 lg:order-2 relative animate-fade-up delay-200">
             <div className="relative w-full aspect-square md:aspect-[4/3] lg:aspect-square rounded-[2rem] overflow-hidden shadow-2xl shadow-[#4D3A34]/10 transform hover:scale-[1.02] transition-transform duration-700">
               <Image
-                src="/images/hero/hero-main.webp"
+                src={images.hero.main}
                 alt="Aneka kue homemade lezat dari Dapur N'dah"
                 fill
                 className="object-cover"

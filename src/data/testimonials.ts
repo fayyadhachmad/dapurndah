@@ -17,7 +17,6 @@ export interface Testimonial {
   id: string;
   name: string;
   role: string;
-  avatar: string;
   rating: number;
   review: string;
   product?: string;
@@ -29,7 +28,6 @@ export const testimonials: Testimonial[] = [
     id: "1",
     name: "Siti Rahayu",
     role: "Pelanggan Setia",
-    avatar: "/images/testimonials/avatar1.webp",
     rating: 5,
     review:
       "Brownies-nya luar biasa! Teksturnya fudgy banget dan rasanya pas manis. Sudah langganan untuk hampers ulang tahun keluarga.",
@@ -40,7 +38,6 @@ export const testimonials: Testimonial[] = [
     id: "2",
     name: "Budi Santoso",
     role: "Pelanggan",
-    avatar: "/images/testimonials/avatar2.webp",
     rating: 5,
     review:
       "Berry Delight Box-nya cantik banget kemasannya! Cocok banget buat hadiah. Rasanya juga enak, segar dan tidak terlalu manis.",
@@ -51,7 +48,6 @@ export const testimonials: Testimonial[] = [
     id: "3",
     name: "Dewi Lestari",
     role: "Pelanggan",
-    avatar: "/images/testimonials/avatar3.webp",
     rating: 5,
     review:
       "Custom birthday cake dari Dapur N'dah selalu jadi andalan. Desainnya sesuai request dan rasanya enak. Highly recommended!",
@@ -62,7 +58,6 @@ export const testimonials: Testimonial[] = [
     id: "4",
     name: "Ahmad Fauzi",
     role: "Pelanggan",
-    avatar: "/images/testimonials/avatar1.webp",
     rating: 5,
     review:
       "Cookies-nya enak banget! Renyah di luar, lembut di dalam. Pesannya mudah lewat WhatsApp dan pengirimannya cepat.",

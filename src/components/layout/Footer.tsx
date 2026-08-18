@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { businessConfig, buildWhatsappUrl } from "@/config/business";
+import { images } from "@/config/images";
 import { MessageCircle, MapPin, Clock, Mail } from "lucide-react";
 
 const footerNavItems = [
@@ -60,7 +61,7 @@ export default function Footer() {
               <div className="flex items-center gap-3 mb-3">
                 <div className="relative w-16 h-16 flex-shrink-0">
                   <Image
-                    src="/images/logo/logo.webp"
+                    src={images.logo.main}
                     alt="Logo Dapur N'dah"
                     fill
                     className="object-contain"

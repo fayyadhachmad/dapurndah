@@ -10,11 +10,11 @@ export const businessConfig = {
   instagramHandle: "@dapurndah",
   tiktok: "https://www.tiktok.com/@dapurndah",
   tiktokHandle: "@dapurndah",
-  address: "Kota Jakarta, Indonesia",
+  address: "Jl. Gg. Batu Alam 3, Rw. Panjang, Kec. Bojonggede, Depok, Jawa Barat 16443",
   openingHours: "Senin – Sabtu: 08.00 – 18.00",
   googleMapsUrl:
-    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d126748.89498041748!2d106.72209895!3d-6.229728!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f3e945e34b9d%3A0x5371bf0fdad786a2!2sJakarta!5e0!3m2!1sen!2sid!4v1234567890",
-  googleMapsLocation: "Jakarta, Indonesia",
+    "https://maps.google.com/maps?q=-6.446464290614806,106.81328693825667&z=17&output=embed",
+  googleMapsLocation: "Jl. Gg. Batu Alam 3, Bojonggede, Depok",
   email: "dapurndah@gmail.com",
   year: "2024",
 };

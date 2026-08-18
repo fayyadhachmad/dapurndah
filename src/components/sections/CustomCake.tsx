@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { buildWhatsappUrl } from "@/config/business";
+import { images } from "@/config/images";
 import { CheckCircle2, PartyPopper, MessageCircle } from "lucide-react";
 
 const customFeatures = [
@@ -83,7 +84,7 @@ export default function CustomCake() {
               {/* Main image */}
               <div className="relative w-full aspect-[3/4] rounded-[2rem] overflow-hidden shadow-2xl shadow-primary/15">
                 <Image
-                  src="/images/products/dessert-box.webp"
+                  src={images.customCake.main}
                   alt="Custom cake eksklusif dari Dapur N'dah"
                   fill
                   className="object-cover"
