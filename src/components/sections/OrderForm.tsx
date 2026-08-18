@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { products } from "@/data/products";
@@ -35,8 +35,6 @@ const jenisPesananOptions = [
   "Katering / Event",
 ];
 
-const today = new Date().toISOString().split("T")[0];
-
 function formatDateID(dateStr: string): string {
   if (!dateStr) return "-";
   const months = [
@@ -66,6 +64,9 @@ function FieldError({ id, message }: { id: string; message: string }) {
 }
 
 export default function OrderForm({ selectedProduct }: OrderFormProps) {
+  // Computed client-side only to avoid SSR/client date mismatch
+  const today = useMemo(() => new Date().toISOString().split("T")[0], []);
+
   const [form, setForm] = useState<FormData>({
     nama: "",
     whatsapp: "",
@@ -188,6 +189,7 @@ Terima kasih.`;
                     Nama Lengkap <span className="text-error">*</span>
                   </label>
                   <input
+                    suppressHydrationWarning
                     id="nama" name="nama" type="text"
                     value={form.nama} onChange={handleChange}
                     placeholder="Nama lengkap Anda"
@@ -205,6 +207,7 @@ Terima kasih.`;
                     Nomor WhatsApp <span className="text-error">*</span>
                   </label>
                   <input
+                    suppressHydrationWarning
                     id="whatsapp" name="whatsapp" type="tel"
                     value={form.whatsapp} onChange={handleChange}
                     placeholder="0812-3456-7890"
@@ -222,6 +225,7 @@ Terima kasih.`;
                     Jenis Pesanan <span className="text-error">*</span>
                   </label>
                   <select
+                    suppressHydrationWarning
                     id="jenisPesanan" name="jenisPesanan"
                     value={form.jenisPesanan} onChange={handleChange}
                     className={inputClass("jenisPesanan")}
@@ -242,6 +246,7 @@ Terima kasih.`;
                     Produk <span className="text-error">*</span>
                   </label>
                   <select
+                    suppressHydrationWarning
                     id="produk" name="produk"
                     value={form.produk} onChange={handleChange}
                     className={inputClass("produk")}
@@ -263,6 +268,7 @@ Terima kasih.`;
                     Jumlah <span className="text-error">*</span>
                   </label>
                   <input
+                    suppressHydrationWarning
                     id="jumlah" name="jumlah" type="number" min="1"
                     value={form.jumlah} onChange={handleChange}
                     placeholder="1"
@@ -279,6 +285,7 @@ Terima kasih.`;
                     Tanggal Dibutuhkan <span className="text-error">*</span>
                   </label>
                   <input
+                    suppressHydrationWarning
                     id="tanggal" name="tanggal" type="date" min={today}
                     value={form.tanggal} onChange={handleChange}
                     className={inputClass("tanggal")}
@@ -294,6 +301,7 @@ Terima kasih.`;
                     Detail Custom <span className="text-on-surface-variant/50">(opsional)</span>
                   </label>
                   <textarea
+                    suppressHydrationWarning
                     id="detail" name="detail" rows={3}
                     value={form.detail} onChange={handleChange}
                     placeholder="Ceritakan detail keinginan Anda (tema, warna, tulisan, dsb...)"
@@ -307,6 +315,7 @@ Terima kasih.`;
                     Catatan Tambahan <span className="text-on-surface-variant/50">(opsional)</span>
                   </label>
                   <textarea
+                    suppressHydrationWarning
                     id="catatan" name="catatan" rows={2}
                     value={form.catatan} onChange={handleChange}
                     placeholder="Alergi, preferensi khusus, atau pertanyaan lainnya..."
@@ -318,6 +327,7 @@ Terima kasih.`;
               {/* Submit */}
               <div className="mt-8 flex flex-col sm:flex-row items-center gap-4">
                 <button
+                  suppressHydrationWarning
                   type="submit"
                   disabled={isSubmitting}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-secondary text-on-secondary px-8 py-4 rounded-2xl font-body font-semibold text-title-sm shadow-md hover:bg-secondary/90 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer"
