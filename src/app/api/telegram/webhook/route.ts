@@ -2,14 +2,12 @@
  * src/app/api/telegram/webhook/route.ts
  *
  * Telegram Bot webhook endpoint.
- *
  * POST /api/telegram/webhook
  *
  * SECURITY:
  * - Verifies X-Telegram-Bot-Api-Secret-Token header.
- * - Silently ignores messages from non-admin users (HTTP 200, no response).
- * - Never logs the full update object (may contain PII).
- * - Never logs the bot token or webhook secret.
+ * - Silently ignores messages from non-admin users.
+ * - Never logs the full update, bot token, or webhook secret.
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -22,19 +20,24 @@ import {
   productsMenuKeyboard,
 } from "@/lib/telegram";
 import { getProducts } from "@/lib/products";
+import { getSession, clearSession } from "@/lib/bot-session";
+import {
+  startProductCreate,
+  handleWizardMessage,
+  handleWizardCallback,
+} from "@/lib/telegram-products-wizard";
 import type { TelegramUpdate } from "@/lib/telegram-types";
 
 // ── Route config ───────────────────────────────────────────────────────────────
 
-// Always run server-side; never cache webhook responses
 export const dynamic = "force-dynamic";
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 
 const HELP_TEXT =
   "<b>Dapur N'dah CMS — Commands</b>\n\n" +
-  "/start — Buka menu utama CMS\n" +
-  "/help  — Tampilkan daftar perintah\n" +
+  "/start  — Buka menu utama CMS\n" +
+  "/help   — Tampilkan daftar perintah\n" +
   "/cancel — Batalkan operasi yang sedang aktif\n\n" +
   "Gunakan menu inline di bawah untuk mengelola konten.";
 
@@ -42,11 +45,15 @@ const CANCEL_TEXT = "Operasi dibatalkan. Ketik /start untuk kembali ke menu.";
 
 const COMING_SOON_TEXT = "Fitur ini belum tersedia.";
 
-const BACK_KEYBOARD = {
-  inline_keyboard: [[{ text: "Kembali", callback_data: "menu_products" }]],
+const BACK_TO_PRODUCTS_KB = {
+  inline_keyboard: [[{ text: "⬅️ Kembali", callback_data: "menu_products" }]],
 };
 
-// ── Helpers ────────────────────────────────────────────────────────────────────
+const BACK_TO_MAIN_KB = {
+  inline_keyboard: [[{ text: "⬅️ Kembali", callback_data: "back_main" }]],
+};
+
+// ── HTTP helpers ───────────────────────────────────────────────────────────────
 
 function ok(): NextResponse {
   return NextResponse.json({ ok: true });
@@ -56,35 +63,34 @@ function unauthorized(): NextResponse {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 
-/** Format product price in Indonesian Rupiah style. */
+// ── Price formatter ────────────────────────────────────────────────────────────
+
 function formatPrice(price: number): string {
   return `Rp ${new Intl.NumberFormat("id-ID").format(price)}`;
 }
 
-// ── Handler ────────────────────────────────────────────────────────────────────
+// ── POST handler ───────────────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   // 1. Verify webhook secret
   const secretHeader = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
-  if (!isValidWebhookSecret(secretHeader)) {
-    return unauthorized();
-  }
+  if (!isValidWebhookSecret(secretHeader)) return unauthorized();
 
   // 2. Parse update
   let update: TelegramUpdate;
   try {
     const body: unknown = await request.json();
     if (!body || typeof body !== "object" || !("update_id" in body)) {
-      console.warn("[webhook] Received malformed Telegram update");
+      console.warn("[webhook] Malformed Telegram update");
       return ok();
     }
     update = body as TelegramUpdate;
   } catch {
-    console.warn("[webhook] Failed to parse request body as JSON");
+    console.warn("[webhook] Failed to parse request body");
     return ok();
   }
 
-  // 3. Route to handler
+  // 3. Route
   try {
     if (update.callback_query) {
       await handleCallbackQuery(update);
@@ -92,10 +98,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       await handleMessage(update);
     }
   } catch (err) {
-    console.error(
-      "[webhook] Handler error:",
-      err instanceof Error ? err.message : "unknown"
-    );
+    console.error("[webhook] Handler error:", err instanceof Error ? err.message : "unknown");
   }
 
   return ok();
@@ -104,52 +107,54 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 // ── Message handler ────────────────────────────────────────────────────────────
 
 async function handleMessage(update: TelegramUpdate): Promise<void> {
-  const message = update.message;
-  if (!message) return;
+  const msg = update.message;
+  if (!msg) return;
 
-  const fromId = message.from?.id;
-  const chatId = message.chat.id;
-  const text = message.text?.trim() ?? "";
+  const fromId = msg.from?.id;
+  const chatId = msg.chat.id;
+  const text   = msg.text?.trim() ?? "";
 
-  // Security: silently ignore non-admin users
+  // Security: drop silently for non-admin
   if (!fromId || !isTelegramAdmin(fromId)) return;
 
-  // Extract command (strip @BotUsername suffix if present)
+  // Extract base command (strip @BotUsername suffix)
   const command = text.split("@")[0].toLowerCase();
 
-  switch (command) {
-    case "/start":
-      await sendTelegramMessage({
-        chat_id: chatId,
-        text:
-          "<b>Dapur N'dah CMS</b>\n\n" +
-          "Selamat datang, Admin.\n\n" +
-          "CMS Telegram siap digunakan.",
-        parse_mode: "HTML",
-        reply_markup: mainMenuKeyboard(),
-      });
-      break;
-
-    case "/help":
-      await sendTelegramMessage({
-        chat_id: chatId,
-        text: HELP_TEXT,
-        parse_mode: "HTML",
-      });
-      break;
-
-    case "/cancel":
-      await sendTelegramMessage({
-        chat_id: chatId,
-        text: CANCEL_TEXT,
-        parse_mode: "HTML",
-      });
-      break;
-
-    default:
-      await sendMainMenu(chatId);
-      break;
+  // /cancel and /start always override wizard state
+  if (command === "/cancel") {
+    await clearSession(fromId);
+    await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
+    return;
   }
+
+  if (command === "/start") {
+    await clearSession(fromId);
+    await sendTelegramMessage({
+      chat_id: chatId,
+      text:
+        "<b>Dapur N'dah CMS</b>\n\n" +
+        "Selamat datang, Admin.\n\n" +
+        "CMS Telegram siap digunakan.",
+      parse_mode: "HTML",
+      reply_markup: mainMenuKeyboard(),
+    });
+    return;
+  }
+
+  if (command === "/help") {
+    await sendTelegramMessage({ chat_id: chatId, text: HELP_TEXT, parse_mode: "HTML" });
+    return;
+  }
+
+  // Check for active wizard session — route text to wizard
+  const session = await getSession(fromId);
+  if (session) {
+    await handleWizardMessage(chatId, fromId, text);
+    return;
+  }
+
+  // Default: show main menu
+  await sendMainMenu(chatId);
 }
 
 // ── Callback query handler ─────────────────────────────────────────────────────
@@ -160,32 +165,37 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
 
   const fromId = cbq.from.id;
   const chatId = cbq.message?.chat.id;
-  const data = cbq.data ?? "";
+  const data   = cbq.data ?? "";
 
-  // Security: silently ignore non-admin callback queries
+  // Security: silently drop for non-admin
   if (!isTelegramAdmin(fromId)) {
     await answerCallbackQuery({ callback_query_id: cbq.id });
     return;
   }
 
-  // Always acknowledge the callback to dismiss the loading spinner
+  // Acknowledge immediately to dismiss spinner
   await answerCallbackQuery({ callback_query_id: cbq.id });
 
   if (!chatId) return;
 
+  // Check wizard callbacks first
+  const wizardHandled = await handleWizardCallback(chatId, fromId, data);
+  if (wizardHandled) return;
+
   switch (data) {
-    // ── Main menu ────────────────────────────────────────────────────────────
+
+    // ── Navigation ──────────────────────────────────────────────────────────────
 
     case "back_main":
       await sendMainMenu(chatId);
       break;
 
-    // ── Products menu ────────────────────────────────────────────────────────
+    // ── Products ────────────────────────────────────────────────────────────────
 
     case "menu_products":
       await sendTelegramMessage({
         chat_id: chatId,
-        text: "<b>Kelola Produk</b>\n\nPilih aksi:",
+        text: "<b>📦 Kelola Produk</b>\n\nPilih aksi:",
         parse_mode: "HTML",
         reply_markup: productsMenuKeyboard(),
       });
@@ -196,13 +206,16 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "products_create":
+      await startProductCreate(chatId, fromId);
+      break;
+
     case "products_edit":
     case "products_delete":
       await sendTelegramMessage({
         chat_id: chatId,
         text: COMING_SOON_TEXT,
         parse_mode: "HTML",
-        reply_markup: BACK_KEYBOARD,
+        reply_markup: BACK_TO_PRODUCTS_KB,
       });
       break;
 
@@ -214,9 +227,7 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
         chat_id: chatId,
         text: COMING_SOON_TEXT,
         parse_mode: "HTML",
-        reply_markup: {
-          inline_keyboard: [[{ text: "Kembali", callback_data: "back_main" }]],
-        },
+        reply_markup: BACK_TO_MAIN_KB,
       });
       break;
 
@@ -237,12 +248,11 @@ async function handleProductsList(chatId: number): Promise<void> {
         chat_id: chatId,
         text: "Tidak ada produk aktif saat ini.",
         parse_mode: "HTML",
-        reply_markup: BACK_KEYBOARD,
+        reply_markup: BACK_TO_PRODUCTS_KB,
       });
       return;
     }
 
-    // Build each product entry
     const lines = products.map((p, i) => {
       const badge = p.badge ? `\nBadge: <b>${p.badge}</b>` : "";
       return (
@@ -253,44 +263,44 @@ async function handleProductsList(chatId: number): Promise<void> {
       );
     });
 
-    const body = lines.join("\n\n");
-    const text = `<b>Daftar Produk Aktif (${products.length})</b>\n\n${body}`;
+    const header = `<b>Daftar Produk Aktif (${products.length})</b>\n\n`;
+    const body   = lines.join("\n\n");
+    const full   = header + body;
 
-    // Telegram message limit is 4096 chars — split if needed
     const MAX = 4000;
-    if (text.length <= MAX) {
+    if (full.length <= MAX) {
       await sendTelegramMessage({
         chat_id: chatId,
-        text,
+        text: full,
         parse_mode: "HTML",
-        reply_markup: BACK_KEYBOARD,
+        reply_markup: BACK_TO_PRODUCTS_KB,
       });
-    } else {
-      // Split into chunks
-      const chunks: string[] = [];
-      let current = `<b>Daftar Produk Aktif (${products.length})</b>\n\n`;
-      for (const line of lines) {
-        if ((current + "\n\n" + line).length > MAX) {
-          chunks.push(current.trimEnd());
-          current = line;
-        } else {
-          current += (current.endsWith("\n\n") ? "" : "\n\n") + line;
-        }
-      }
-      if (current) chunks.push(current.trimEnd());
+      return;
+    }
 
-      for (let i = 0; i < chunks.length; i++) {
-        const isLast = i === chunks.length - 1;
-        await sendTelegramMessage({
-          chat_id: chatId,
-          text: chunks[i],
-          parse_mode: "HTML",
-          reply_markup: isLast ? BACK_KEYBOARD : undefined,
-        });
+    // Split into chunks if message exceeds Telegram limit
+    const chunks: string[] = [];
+    let current = header;
+    for (const line of lines) {
+      const next = current + (current === header ? "" : "\n\n") + line;
+      if (next.length > MAX) {
+        chunks.push(current.trimEnd());
+        current = line;
+      } else {
+        current = next;
       }
     }
+    if (current) chunks.push(current.trimEnd());
+
+    for (let i = 0; i < chunks.length; i++) {
+      await sendTelegramMessage({
+        chat_id: chatId,
+        text: chunks[i],
+        parse_mode: "HTML",
+        reply_markup: i === chunks.length - 1 ? BACK_TO_PRODUCTS_KB : undefined,
+      });
+    }
   } catch (err) {
-    // Log safely — never expose connection string or stack
     console.error(
       "[products_list] Query error:",
       err instanceof Error ? err.message : "unknown"
@@ -299,7 +309,7 @@ async function handleProductsList(chatId: number): Promise<void> {
       chat_id: chatId,
       text: "Maaf, data produk sedang tidak dapat diambil.",
       parse_mode: "HTML",
-      reply_markup: BACK_KEYBOARD,
+      reply_markup: BACK_TO_PRODUCTS_KB,
     });
   }
 }
