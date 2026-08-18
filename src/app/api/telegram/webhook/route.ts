@@ -6,7 +6,7 @@
  *
  * SECURITY:
  * - Verifies X-Telegram-Bot-Api-Secret-Token header.
- * - Silently ignores messages from non-admin users.
+ * - Silently ignores non-admin messages.
  * - Never logs the full update, bot token, or webhook secret.
  */
 
@@ -19,13 +19,22 @@ import {
   mainMenuKeyboard,
   productsMenuKeyboard,
 } from "@/lib/telegram";
-import { getProducts } from "@/lib/products";
+import { getProducts }         from "@/lib/products";
 import { getSession, clearSession } from "@/lib/bot-session";
 import {
   startProductCreate,
   handleWizardMessage,
   handleWizardCallback,
 } from "@/lib/telegram-products-wizard";
+import {
+  showEditProductList,
+  handleEditCallback,
+  handleEditWizardMessage,
+} from "@/lib/telegram-edit-product";
+import {
+  showDeleteProductList,
+  handleDeleteCallback,
+} from "@/lib/telegram-delete-product";
 import type { TelegramUpdate } from "@/lib/telegram-types";
 
 // ── Route config ───────────────────────────────────────────────────────────────
@@ -55,15 +64,8 @@ const BACK_TO_MAIN_KB = {
 
 // ── HTTP helpers ───────────────────────────────────────────────────────────────
 
-function ok(): NextResponse {
-  return NextResponse.json({ ok: true });
-}
-
-function unauthorized(): NextResponse {
-  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-}
-
-// ── Price formatter ────────────────────────────────────────────────────────────
+function ok(): NextResponse         { return NextResponse.json({ ok: true }); }
+function unauthorized(): NextResponse { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
 
 function formatPrice(price: number): string {
   return `Rp ${new Intl.NumberFormat("id-ID").format(price)}`;
@@ -72,16 +74,14 @@ function formatPrice(price: number): string {
 // ── POST handler ───────────────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  // 1. Verify webhook secret
   const secretHeader = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
   if (!isValidWebhookSecret(secretHeader)) return unauthorized();
 
-  // 2. Parse update
   let update: TelegramUpdate;
   try {
     const body: unknown = await request.json();
     if (!body || typeof body !== "object" || !("update_id" in body)) {
-      console.warn("[webhook] Malformed Telegram update");
+      console.warn("[webhook] Malformed update");
       return ok();
     }
     update = body as TelegramUpdate;
@@ -90,7 +90,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return ok();
   }
 
-  // 3. Route
   try {
     if (update.callback_query) {
       await handleCallbackQuery(update);
@@ -107,17 +106,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 // ── Message handler ────────────────────────────────────────────────────────────
 
 async function handleMessage(update: TelegramUpdate): Promise<void> {
-  const msg = update.message;
+  const msg    = update.message;
   if (!msg) return;
 
   const fromId = msg.from?.id;
   const chatId = msg.chat.id;
   const text   = msg.text?.trim() ?? "";
 
-  // Security: drop silently for non-admin
   if (!fromId || !isTelegramAdmin(fromId)) return;
 
-  // Extract base command (strip @BotUsername suffix)
   const command = text.split("@")[0].toLowerCase();
 
   // /cancel and /start always override wizard state
@@ -146,14 +143,26 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
     return;
   }
 
-  // Check for active wizard session — route text to wizard
+  // Route text input to active wizard session
   const session = await getSession(fromId);
   if (session) {
-    await handleWizardMessage(chatId, fromId, text);
+    switch (session.state) {
+      case "EDIT_WAITING_VALUE":
+        await handleEditWizardMessage(chatId, fromId, text);
+        break;
+      case "EDIT_CONFIRM_VALUE":
+      case "WAITING_ACTIVE":
+      case "CONFIRM_CREATE":
+        // These states only accept inline button input
+        await sendTelegramMessage({ chat_id: chatId, text: "Silakan gunakan tombol di atas untuk melanjutkan.", parse_mode: "HTML" });
+        break;
+      default:
+        // Product creation wizard states
+        await handleWizardMessage(chatId, fromId, text);
+    }
     return;
   }
 
-  // Default: show main menu
   await sendMainMenu(chatId);
 }
 
@@ -167,30 +176,31 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   const chatId = cbq.message?.chat.id;
   const data   = cbq.data ?? "";
 
-  // Security: silently drop for non-admin
   if (!isTelegramAdmin(fromId)) {
     await answerCallbackQuery({ callback_query_id: cbq.id });
     return;
   }
 
-  // Acknowledge immediately to dismiss spinner
   await answerCallbackQuery({ callback_query_id: cbq.id });
-
   if (!chatId) return;
 
-  // Check wizard callbacks first
-  const wizardHandled = await handleWizardCallback(chatId, fromId, data);
-  if (wizardHandled) return;
+  // ── Delegate to domain handlers ───────────────────────────────────────────────
+
+  // Product creation wizard
+  if (await handleWizardCallback(chatId, fromId, data)) return;
+
+  // Product edit wizard
+  if (await handleEditCallback(chatId, fromId, data)) return;
+
+  // Product delete flow
+  if (await handleDeleteCallback(chatId, fromId, data)) return;
+
+  // ── Main switch ───────────────────────────────────────────────────────────────
 
   switch (data) {
-
-    // ── Navigation ──────────────────────────────────────────────────────────────
-
     case "back_main":
       await sendMainMenu(chatId);
       break;
-
-    // ── Products ────────────────────────────────────────────────────────────────
 
     case "menu_products":
       await sendTelegramMessage({
@@ -210,16 +220,12 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "products_edit":
-    case "products_delete":
-      await sendTelegramMessage({
-        chat_id: chatId,
-        text: COMING_SOON_TEXT,
-        parse_mode: "HTML",
-        reply_markup: BACK_TO_PRODUCTS_KB,
-      });
+      await showEditProductList(chatId);
       break;
 
-    // ── Gallery / Settings (not yet implemented) ──────────────────────────────
+    case "products_delete":
+      await showDeleteProductList(chatId);
+      break;
 
     case "menu_gallery":
     case "menu_settings":
@@ -232,7 +238,17 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     default:
-      await sendMainMenu(chatId);
+      // Leftover coming-soon stubs (products_edit/products_delete are now real)
+      if (data.startsWith("menu_")) {
+        await sendTelegramMessage({
+          chat_id: chatId,
+          text: COMING_SOON_TEXT,
+          parse_mode: "HTML",
+          reply_markup: BACK_TO_PRODUCTS_KB,
+        });
+      } else {
+        await sendMainMenu(chatId);
+      }
       break;
   }
 }
@@ -264,10 +280,9 @@ async function handleProductsList(chatId: number): Promise<void> {
     });
 
     const header = `<b>Daftar Produk Aktif (${products.length})</b>\n\n`;
-    const body   = lines.join("\n\n");
-    const full   = header + body;
+    const full   = header + lines.join("\n\n");
+    const MAX    = 4000;
 
-    const MAX = 4000;
     if (full.length <= MAX) {
       await sendTelegramMessage({
         chat_id: chatId,
@@ -278,17 +293,12 @@ async function handleProductsList(chatId: number): Promise<void> {
       return;
     }
 
-    // Split into chunks if message exceeds Telegram limit
     const chunks: string[] = [];
     let current = header;
     for (const line of lines) {
       const next = current + (current === header ? "" : "\n\n") + line;
-      if (next.length > MAX) {
-        chunks.push(current.trimEnd());
-        current = line;
-      } else {
-        current = next;
-      }
+      if (next.length > MAX) { chunks.push(current.trimEnd()); current = line; }
+      else { current = next; }
     }
     if (current) chunks.push(current.trimEnd());
 
@@ -301,10 +311,7 @@ async function handleProductsList(chatId: number): Promise<void> {
       });
     }
   } catch (err) {
-    console.error(
-      "[products_list] Query error:",
-      err instanceof Error ? err.message : "unknown"
-    );
+    console.error("[products_list]:", err instanceof Error ? err.message : "unknown");
     await sendTelegramMessage({
       chat_id: chatId,
       text: "Maaf, data produk sedang tidak dapat diambil.",

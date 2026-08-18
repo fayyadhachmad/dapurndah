@@ -3,7 +3,6 @@
  *
  * Server-side wizard session store using Neon PostgreSQL.
  * The bot_sessions table is created automatically on first use.
- * Only one admin exists so no concurrency conflicts are expected.
  *
  * SECURITY: server-only — never imported by client components.
  */
@@ -14,6 +13,7 @@ import { Pool } from "pg";
 // ── Types ──────────────────────────────────────────────────────────────────────
 
 export type WizardState =
+  // Product creation
   | "WAITING_NAME"
   | "WAITING_SLUG"
   | "WAITING_DESCRIPTION"
@@ -21,9 +21,12 @@ export type WizardState =
   | "WAITING_CATEGORY"
   | "WAITING_BADGE"
   | "WAITING_ACTIVE"
-  | "CONFIRM_CREATE";
+  | "CONFIRM_CREATE"
+  // Product edit
+  | "EDIT_WAITING_VALUE"
+  | "EDIT_CONFIRM_VALUE";
 
-/** Data accumulated step-by-step during a product creation wizard. */
+/** Data for product creation wizard. */
 export interface ProductDraft {
   name?:        string;
   slug?:        string;
@@ -34,9 +37,23 @@ export interface ProductDraft {
   is_active?:   boolean;
 }
 
+/** Data for product edit wizard. */
+export interface EditDraft {
+  productId?:    string;
+  field?:        string;
+  oldValue?:     string;
+  newValue?:     string;
+}
+
+/**
+ * Combined session data — all wizard types share the same JSONB column.
+ * All fields are optional so any wizard can write its subset.
+ */
+export type SessionData = ProductDraft & EditDraft;
+
 export interface BotSession {
   state: WizardState;
-  draft: ProductDraft;
+  draft: SessionData;
 }
 
 // ── Pool ───────────────────────────────────────────────────────────────────────
@@ -77,7 +94,7 @@ async function ensureTable(): Promise<void> {
 
 export async function getSession(userId: number): Promise<BotSession | null> {
   await ensureTable();
-  const { rows } = await getPool().query<{ state: string; draft: ProductDraft }>(
+  const { rows } = await getPool().query<{ state: string; draft: SessionData }>(
     "SELECT state, draft FROM public.bot_sessions WHERE user_id = $1",
     [userId]
   );
@@ -88,7 +105,7 @@ export async function getSession(userId: number): Promise<BotSession | null> {
 export async function setSession(
   userId: number,
   state:  WizardState,
-  draft:  ProductDraft
+  draft:  SessionData
 ): Promise<void> {
   await ensureTable();
   await getPool().query(
