@@ -65,8 +65,15 @@ import {
   handleSettingsEditCallback,
   cancelSettingsEditWizard,
 } from "@/lib/telegram-settings-edit";
+import {
+  startProductImageEdit,
+  handleProductImagePhoto,
+  handleProductImageCallback,
+  cancelProductImageEdit,
+} from "@/lib/telegram-product-image-edit";
 
 import type { TelegramUpdate } from "@/lib/telegram-types";
+
 
 
 
@@ -182,6 +189,10 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       "SETTINGS_EDIT_WAITING_VALUE",
       "SETTINGS_EDIT_CONFIRM",
     ]);
+    const PRODUCT_IMAGE_STATES = new Set([
+      "PRODUCT_EDIT_IMAGE_WAITING",
+      "PRODUCT_EDIT_IMAGE_CONFIRM",
+    ]);
     if (GALLERY_CREATE_STATES.has(state)) {
       await cancelGalleryWizard(chatId, fromId);
     } else if (GALLERY_EDIT_STATES.has(state)) {
@@ -191,12 +202,15 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
     } else if (SETTINGS_EDIT_STATES.has(state)) {
       await cancelSettingsEditWizard(chatId, fromId);
+    } else if (PRODUCT_IMAGE_STATES.has(state)) {
+      await cancelProductImageEdit(chatId, fromId);
     } else {
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
     }
     return;
   }
+
 
 
 
@@ -252,15 +266,18 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       await handleGalleryPhoto(chatId, fromId, photoArr);
     } else if (imgState === "GALLERY_EDIT_WAITING_IMAGE") {
       await handleGalleryEditPhoto(chatId, fromId, photoArr);
+    } else if (imgState === "PRODUCT_EDIT_IMAGE_WAITING") {
+      await handleProductImagePhoto(chatId, fromId, photoArr);
     } else {
       await sendTelegramMessage({
         chat_id: chatId,
-        text: "Kirim foto hanya saat wizard Tambah/Edit Gallery aktif. Ketik /start untuk memulai.",
+        text: "Kirim foto hanya saat wizard Tambah/Edit Gallery atau Ganti Gambar aktif. Ketik /start untuk memulai.",
         parse_mode: "HTML",
       });
     }
     return;
   }
+
 
   // ── Route text input to active wizard session ──────────────────────────────
   const session = await getSession(fromId);
@@ -298,6 +315,8 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       case "GALLERY_EDIT_WAITING_IMAGE":
       case "GALLERY_DELETE_CONFIRM":
       case "SETTINGS_EDIT_CONFIRM":
+      case "PRODUCT_EDIT_IMAGE_WAITING":
+      case "PRODUCT_EDIT_IMAGE_CONFIRM":
         await sendTelegramMessage({
           chat_id: chatId,
           text: "Silakan gunakan tombol di atas untuk melanjutkan.",
@@ -323,6 +342,7 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
           parse_mode: "HTML",
         });
         break;
+
       default:
         // Product creation wizard states
         await handleWizardMessage(chatId, fromId, text);
@@ -378,6 +398,16 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
 
   // Settings edit wizard callbacks
   if (await handleSettingsEditCallback(chatId, fromId, data)) return;
+
+  // Product image replacement callbacks
+  if (await handleProductImageCallback(chatId, fromId, data)) return;
+
+  // product_edit_image:<id> — start image replacement (from field selector)
+  if (data.startsWith("product_edit_image:")) {
+    const productId = data.slice("product_edit_image:".length);
+    if (productId) await startProductImageEdit(chatId, fromId, productId);
+    return;
+  }
 
   // ── Main switch ───────────────────────────────────────────────────────────────
 

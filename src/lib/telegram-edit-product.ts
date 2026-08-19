@@ -1,4 +1,4 @@
-﻿/**
+/**
  * src/lib/telegram-edit-product.ts
  *
  * Edit Product wizard for the Telegram CMS.
@@ -131,17 +131,19 @@ function buildProductDetailsText(p: ProductRow): string {
 function buildFieldSelectorKeyboard(productId: string): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
-      [{ text: "✏️ Nama",        callback_data: `edit_field:name:${productId}`        }],
-      [{ text: "🔗 Slug",        callback_data: `edit_field:slug:${productId}`        }],
-      [{ text: "📝 Deskripsi",   callback_data: `edit_field:description:${productId}` }],
-      [{ text: "💰 Harga",       callback_data: `edit_field:price:${productId}`       }],
-      [{ text: "🏷️ Kategori",   callback_data: `edit_field:category:${productId}`    }],
-      [{ text: "🎖️ Badge",      callback_data: `edit_field:badge:${productId}`       }],
-      [{ text: "🔄 Status",      callback_data: `edit_field:active:${productId}`      }],
-      [{ text: "⬅️ Kembali",    callback_data: "edit_cancel"                         }],
+      [{ text: "\u270F\uFE0F Nama",        callback_data: `edit_field:name:${productId}`        }],
+      [{ text: "\u{1F517} Slug",          callback_data: `edit_field:slug:${productId}`        }],
+      [{ text: "\u{1F4DD} Deskripsi",     callback_data: `edit_field:description:${productId}` }],
+      [{ text: "\u{1F4B0} Harga",         callback_data: `edit_field:price:${productId}`       }],
+      [{ text: "\u{1F3F7}\uFE0F Kategori", callback_data: `edit_field:category:${productId}`    }],
+      [{ text: "\u{1F3F7}\uFE0F Badge",    callback_data: `edit_field:badge:${productId}`       }],
+      [{ text: "\u{1F504} Status",         callback_data: `edit_field:active:${productId}`      }],
+      [{ text: "\u{1F5BC}\uFE0F Ganti Gambar", callback_data: `product_edit_image:${productId}` }],
+      [{ text: "\u2B05\uFE0F Kembali",    callback_data: "edit_cancel"                         }],
     ],
   };
 }
+
 
 const PRODUCTS_MENU_KB: InlineKeyboardMarkup = {
   inline_keyboard: [[{ text: "📦 Kelola Produk", callback_data: "menu_products" }]],
