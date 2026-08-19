@@ -30,7 +30,15 @@ export type WizardState =
   | "GALLERY_WAITING_TITLE"
   | "GALLERY_WAITING_ALT"
   | "GALLERY_WAITING_SLUG"
-  | "GALLERY_CONFIRM";
+  | "GALLERY_CONFIRM"
+  // Gallery edit
+  | "GALLERY_EDIT_WAITING_TITLE"
+  | "GALLERY_EDIT_WAITING_SLUG"
+  | "GALLERY_EDIT_WAITING_ALT"
+  | "GALLERY_EDIT_WAITING_ACTIVE"
+  | "GALLERY_EDIT_WAITING_IMAGE"
+  | "GALLERY_EDIT_CONFIRM_FIELD"
+  | "GALLERY_EDIT_CONFIRM_IMAGE";
 
 /** Data for product creation wizard. */
 export interface ProductDraft {
@@ -61,16 +69,28 @@ export interface GalleryDraft {
   sortOrder?:   number;
 }
 
+/** Data for gallery edit wizard. */
+export interface GalleryEditDraft {
+  galleryEditId?:          string;  // UUID of gallery being edited
+  galleryEditField?:       string;  // field key: title|slug|alt|active|image
+  galleryEditOldValue?:    string;  // previous value (string representation)
+  galleryEditNewValue?:    string;  // new value pending save
+  galleryEditNewBlobUrl?:  string;  // new Blob URL (image edit, pending confirmation)
+  galleryEditNewBlobPath?: string;  // new Blob pathname (for cleanup on cancel)
+  galleryEditOldBlobUrl?:  string;  // old Blob URL (to delete after successful image update)
+}
+
 /**
  * Combined session data — all wizard types share the same JSONB column.
  * All fields are optional so any wizard can write its subset.
  */
-export type SessionData = ProductDraft & EditDraft & GalleryDraft;
+export type SessionData = ProductDraft & EditDraft & GalleryDraft & GalleryEditDraft;
 
 export interface BotSession {
   state: WizardState;
   draft: SessionData;
 }
+
 
 
 // ── Pool ───────────────────────────────────────────────────────────────────────

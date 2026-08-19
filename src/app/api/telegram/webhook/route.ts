@@ -44,6 +44,14 @@ import {
   handleGalleryCallback,
   cancelGalleryWizard,
 } from "@/lib/telegram-gallery-wizard";
+import {
+  showGalleryEditList,
+  handleGalleryEditCallback,
+  handleGalleryEditText,
+  handleGalleryEditPhoto,
+  cancelGalleryEditWizard,
+} from "@/lib/telegram-gallery-edit";
+
 import type { TelegramUpdate } from "@/lib/telegram-types";
 
 
@@ -142,18 +150,24 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   const command = text.split("@")[0].toLowerCase();
 
-  // /cancel always overrides wizard state (including gallery)
+  // /cancel always overrides wizard state (including gallery create/edit)
   if (command === "/cancel") {
     const session = await getSession(fromId);
-    const isGalleryState = session && (
-      session.state === "GALLERY_WAITING_IMAGE" ||
-      session.state === "GALLERY_WAITING_TITLE" ||
-      session.state === "GALLERY_WAITING_ALT"   ||
-      session.state === "GALLERY_WAITING_SLUG"  ||
-      session.state === "GALLERY_CONFIRM"
-    );
-    if (isGalleryState) {
+    const state   = session?.state ?? "";
+    const GALLERY_CREATE_STATES = new Set([
+      "GALLERY_WAITING_IMAGE", "GALLERY_WAITING_TITLE",
+      "GALLERY_WAITING_ALT",   "GALLERY_WAITING_SLUG", "GALLERY_CONFIRM",
+    ]);
+    const GALLERY_EDIT_STATES = new Set([
+      "GALLERY_EDIT_WAITING_TITLE",  "GALLERY_EDIT_WAITING_SLUG",
+      "GALLERY_EDIT_WAITING_ALT",    "GALLERY_EDIT_WAITING_ACTIVE",
+      "GALLERY_EDIT_WAITING_IMAGE",  "GALLERY_EDIT_CONFIRM_FIELD",
+      "GALLERY_EDIT_CONFIRM_IMAGE",
+    ]);
+    if (GALLERY_CREATE_STATES.has(state)) {
       await cancelGalleryWizard(chatId, fromId);
+    } else if (GALLERY_EDIT_STATES.has(state)) {
+      await cancelGalleryEditWizard(chatId, fromId);
     } else {
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
@@ -185,37 +199,38 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
   // Case B: user sent via "Send as File" → message.document with image MIME
   const ALLOWED_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"];
 
-  const isPhotoMsg     = Array.isArray(msg.photo) && msg.photo.length > 0;
-  const isDocImageMsg  = !!msg.document &&
+  const isPhotoMsg    = Array.isArray(msg.photo) && msg.photo.length > 0;
+  const isDocImageMsg = !!msg.document &&
     ALLOWED_IMAGE_MIMES.includes(msg.document.mime_type ?? "");
 
   if (isPhotoMsg || isDocImageMsg) {
     const session = await getSession(fromId);
-    if (session?.state === "GALLERY_WAITING_IMAGE") {
-      if (isPhotoMsg) {
-        // Compressed photo — pick the largest by file_size, fall back to width*height
-        const largest = msg.photo!.reduce((best, cur) => {
-          const bestScore = best.file_size ?? best.width * best.height;
-          const curScore  = cur.file_size  ?? cur.width  * cur.height;
-          return curScore > bestScore ? cur : best;
-        });
-        await handleGalleryPhoto(chatId, fromId, [largest]);
-      } else {
-        // Document image — wrap as synthetic TelegramPhotoSize array
-        const doc = msg.document!;
-        const synthetic = [{
-          file_id:        doc.file_id,
-          file_unique_id: doc.file_unique_id,
-          width:          doc.thumb?.width  ?? 0,
-          height:         doc.thumb?.height ?? 0,
-          file_size:      doc.file_size,
+    const imgState = session?.state ?? "";
+
+    // Build photo array — pick largest compressed photo, or wrap document
+    const photoArr = isPhotoMsg
+      ? [msg.photo!.reduce((best, cur) => {
+          const bs = best.file_size ?? best.width * best.height;
+          const cs = cur.file_size  ?? cur.width  * cur.height;
+          return cs > bs ? cur : best;
+        })]
+      : [{
+          file_id:        msg.document!.file_id,
+          file_unique_id: msg.document!.file_unique_id,
+          width:          msg.document!.thumb?.width  ?? 0,
+          height:         msg.document!.thumb?.height ?? 0,
+          file_size:      msg.document!.file_size,
         }];
-        await handleGalleryPhoto(chatId, fromId, synthetic);
-      }
+
+
+    if (imgState === "GALLERY_WAITING_IMAGE") {
+      await handleGalleryPhoto(chatId, fromId, photoArr);
+    } else if (imgState === "GALLERY_EDIT_WAITING_IMAGE") {
+      await handleGalleryEditPhoto(chatId, fromId, photoArr);
     } else {
       await sendTelegramMessage({
         chat_id: chatId,
-        text: "Kirim foto hanya saat wizard Tambah Gallery aktif. Ketik /start untuk memulai.",
+        text: "Kirim foto hanya saat wizard Tambah/Edit Gallery aktif. Ketik /start untuk memulai.",
         parse_mode: "HTML",
       });
     }
@@ -226,7 +241,7 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
   const session = await getSession(fromId);
   if (session) {
     switch (session.state) {
-      // Gallery wizard text states
+      // Gallery CREATE — text states
       case "GALLERY_WAITING_TITLE":
       case "GALLERY_WAITING_ALT":
       case "GALLERY_WAITING_SLUG":
@@ -240,6 +255,22 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
         });
         break;
       case "GALLERY_CONFIRM":
+        await sendTelegramMessage({
+          chat_id: chatId,
+          text: "Silakan gunakan tombol di atas untuk melanjutkan.",
+          parse_mode: "HTML",
+        });
+        break;
+      // Gallery EDIT — text states
+      case "GALLERY_EDIT_WAITING_TITLE":
+      case "GALLERY_EDIT_WAITING_SLUG":
+      case "GALLERY_EDIT_WAITING_ALT":
+        await handleGalleryEditText(chatId, fromId, text);
+        break;
+      case "GALLERY_EDIT_WAITING_ACTIVE":
+      case "GALLERY_EDIT_CONFIRM_FIELD":
+      case "GALLERY_EDIT_CONFIRM_IMAGE":
+      case "GALLERY_EDIT_WAITING_IMAGE":
         await sendTelegramMessage({
           chat_id: chatId,
           text: "Silakan gunakan tombol di atas untuk melanjutkan.",
@@ -306,6 +337,9 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   // Gallery creation wizard callbacks
   if (await handleGalleryCallback(chatId, fromId, data)) return;
 
+  // Gallery edit wizard callbacks
+  if (await handleGalleryEditCallback(chatId, fromId, data)) return;
+
   // ── Main switch ───────────────────────────────────────────────────────────────
 
   switch (data) {
@@ -356,6 +390,9 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "gallery_edit":
+      await showGalleryEditList(chatId);
+      break;
+
     case "gallery_delete":
       await sendTelegramMessage({
         chat_id: chatId,
@@ -364,6 +401,7 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
         reply_markup: BACK_TO_GALLERY_KB,
       });
       break;
+
 
     case "menu_settings":
       await sendTelegramMessage({
