@@ -59,8 +59,15 @@ import {
   showSettingsMenu,
   handleSettingsList,
 } from "@/lib/telegram-settings";
+import {
+  showSettingsEditList,
+  handleSettingsEditText,
+  handleSettingsEditCallback,
+  cancelSettingsEditWizard,
+} from "@/lib/telegram-settings-edit";
 
 import type { TelegramUpdate } from "@/lib/telegram-types";
+
 
 
 
@@ -157,7 +164,7 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   const command = text.split("@")[0].toLowerCase();
 
-  // /cancel always overrides wizard state (including gallery create/edit/delete)
+  // /cancel always overrides wizard state (including gallery create/edit/delete + settings edit)
   if (command === "/cancel") {
     const session = await getSession(fromId);
     const state   = session?.state ?? "";
@@ -171,20 +178,26 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       "GALLERY_EDIT_WAITING_IMAGE",  "GALLERY_EDIT_CONFIRM_FIELD",
       "GALLERY_EDIT_CONFIRM_IMAGE",
     ]);
+    const SETTINGS_EDIT_STATES = new Set([
+      "SETTINGS_EDIT_WAITING_VALUE",
+      "SETTINGS_EDIT_CONFIRM",
+    ]);
     if (GALLERY_CREATE_STATES.has(state)) {
       await cancelGalleryWizard(chatId, fromId);
     } else if (GALLERY_EDIT_STATES.has(state)) {
       await cancelGalleryEditWizard(chatId, fromId);
     } else if (state === "GALLERY_DELETE_CONFIRM") {
-      // No blob was uploaded during delete — just clear session
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
+    } else if (SETTINGS_EDIT_STATES.has(state)) {
+      await cancelSettingsEditWizard(chatId, fromId);
     } else {
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
     }
     return;
   }
+
 
 
   if (command === "/start") {
@@ -284,11 +297,17 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       case "GALLERY_EDIT_CONFIRM_IMAGE":
       case "GALLERY_EDIT_WAITING_IMAGE":
       case "GALLERY_DELETE_CONFIRM":
+      case "SETTINGS_EDIT_CONFIRM":
         await sendTelegramMessage({
           chat_id: chatId,
           text: "Silakan gunakan tombol di atas untuk melanjutkan.",
           parse_mode: "HTML",
         });
+        break;
+
+      // Settings edit — text state
+      case "SETTINGS_EDIT_WAITING_VALUE":
+        await handleSettingsEditText(chatId, fromId, text);
         break;
 
       // Product edit wizard
@@ -357,7 +376,11 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   // Gallery delete wizard callbacks
   if (await handleGalleryDeleteCallback(chatId, fromId, data)) return;
 
+  // Settings edit wizard callbacks
+  if (await handleSettingsEditCallback(chatId, fromId, data)) return;
+
   // ── Main switch ───────────────────────────────────────────────────────────────
+
 
   switch (data) {
     case "back_main":
@@ -426,13 +449,10 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "settings_edit":
-      await sendTelegramMessage({
-        chat_id: chatId,
-        text: COMING_SOON_TEXT,
-        parse_mode: "HTML",
-        reply_markup: { inline_keyboard: [[{ text: "\u2B05\uFE0F Kembali", callback_data: "menu_settings" }]] },
-      });
+      await showSettingsEditList(chatId);
       break;
+
+
 
 
 
