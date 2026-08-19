@@ -49,7 +49,21 @@ export type WizardState =
   | "PRODUCT_EDIT_IMAGE_CONFIRM"
   // Page image replacement
   | "PAGE_IMAGE_WAITING_IMAGE"
-  | "PAGE_IMAGE_CONFIRM";
+  | "PAGE_IMAGE_CONFIRM"
+  // Testimonial create wizard
+  | "TESTIMONIAL_CREATE_WAITING_NAME"
+  | "TESTIMONIAL_CREATE_WAITING_CONTENT"
+  | "TESTIMONIAL_CREATE_WAITING_RATING"
+  | "TESTIMONIAL_CREATE_WAITING_STATUS"
+  | "TESTIMONIAL_CREATE_WAITING_SORT"
+  | "TESTIMONIAL_CREATE_CONFIRM"
+
+  // Testimonial edit wizard
+  | "TESTIMONIAL_EDIT_WAITING_VALUE"
+  | "TESTIMONIAL_EDIT_CONFIRM"
+
+  // Testimonial delete flow
+  | "TESTIMONIAL_DELETE_CONFIRM";
 
 
 /** Data for product creation wizard. */
@@ -124,6 +138,21 @@ export interface PageImageEditDraft {
   pageImageNewPath?:    string;
 }
 
+export interface TestimonialDraft {
+  testimonialName?: string;
+  testimonialContent?: string;
+  testimonialRating?: number;
+  testimonialActive?: boolean;
+  testimonialSort?: number;
+}
+
+export interface TestimonialEditDraft {
+  testimonialEditId?: string;
+  testimonialEditField?: "name" | "content" | "rating" | "is_active" | "sort_order";
+  testimonialEditOldValue?: string | number | boolean;
+  testimonialEditNewValue?: string | number | boolean;
+}
+
 /**
  * Combined session data — all wizard types share the same JSONB column.
  * All fields are optional so any wizard can write its subset.
@@ -136,7 +165,10 @@ export type SessionData =
   GalleryDeleteDraft &
   SettingsEditDraft &
   ProductImageEditDraft &
-  PageImageEditDraft;
+  PageImageEditDraft &
+  TestimonialDraft &
+  TestimonialEditDraft &
+  { testimonialDeleteId?: string };
 
 export interface BotSession {
   state: WizardState;

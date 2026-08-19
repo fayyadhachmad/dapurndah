@@ -1,9 +1,8 @@
 "use client";
-
 import { useState } from "react";
+import { type Testimonial } from "@/data/testimonials";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { testimonials } from "@/data/testimonials";
 import { Star, ChevronLeft, ChevronRight } from "lucide-react";
 
 // ─── InitialAvatar ────────────────────────────────────────────────────────────
@@ -52,7 +51,11 @@ function StarRating({ rating }: { rating: number }) {
 
 // ─── Testimonials ─────────────────────────────────────────────────────────────
 
-export default function Testimonials() {
+interface TestimonialsProps {
+  testimonials: Testimonial[];
+}
+
+export default function Testimonials({ testimonials }: TestimonialsProps) {
   const [activeIdx, setActiveIdx] = useState(0);
 
   const prev = () =>

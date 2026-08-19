@@ -82,6 +82,19 @@ import {
   cancelPageImageEdit,
 } from "@/lib/telegram-pages";
 
+import {
+  showTestimonialsMenu,
+  handleTestimonialsList,
+  startTestimonialCreate,
+  showTestimonialsEditList,
+  showTestimonialsDeleteList,
+  cancelTestimonialWizard,
+  handleTestimonialWizardText,
+  handleTestimonialCallback,
+  showTestimonialEditMenu,
+  confirmTestimonialDelete,
+} from "@/lib/telegram-testimonials";
+
 import type { TelegramUpdate } from "@/lib/telegram-types";
 
 
@@ -207,6 +220,18 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       "PAGE_IMAGE_WAITING_IMAGE",
       "PAGE_IMAGE_CONFIRM",
     ]);
+    const TESTIMONIAL_CREATE_STATES = new Set([
+      "TESTIMONIAL_CREATE_WAITING_NAME",
+      "TESTIMONIAL_CREATE_WAITING_CONTENT",
+      "TESTIMONIAL_CREATE_WAITING_RATING",
+      "TESTIMONIAL_CREATE_WAITING_STATUS",
+      "TESTIMONIAL_CREATE_WAITING_SORT",
+      "TESTIMONIAL_CREATE_CONFIRM",
+    ]);
+    const TESTIMONIAL_EDIT_STATES = new Set([
+      "TESTIMONIAL_EDIT_WAITING_VALUE",
+      "TESTIMONIAL_EDIT_CONFIRM",
+    ]);
     if (GALLERY_CREATE_STATES.has(state)) {
       await cancelGalleryWizard(chatId, fromId);
     } else if (GALLERY_EDIT_STATES.has(state)) {
@@ -220,6 +245,8 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       await cancelProductImageEdit(chatId, fromId);
     } else if (PAGE_IMAGE_STATES.has(state)) {
       await cancelPageImageEdit(chatId, fromId);
+    } else if (TESTIMONIAL_CREATE_STATES.has(state) || TESTIMONIAL_EDIT_STATES.has(state) || state === "TESTIMONIAL_DELETE_CONFIRM") {
+      await cancelTestimonialWizard(chatId, fromId);
     } else {
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
@@ -337,11 +364,24 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       case "PRODUCT_EDIT_IMAGE_CONFIRM":
       case "PAGE_IMAGE_WAITING_IMAGE":
       case "PAGE_IMAGE_CONFIRM":
+      case "TESTIMONIAL_CREATE_WAITING_STATUS":
+      case "TESTIMONIAL_CREATE_CONFIRM":
+      case "TESTIMONIAL_EDIT_CONFIRM":
+      case "TESTIMONIAL_DELETE_CONFIRM":
         await sendTelegramMessage({
           chat_id: chatId,
           text: "Silakan gunakan tombol di atas untuk melanjutkan.",
           parse_mode: "HTML",
         });
+        break;
+
+      // Testimonials edit/create - text state
+      case "TESTIMONIAL_CREATE_WAITING_NAME":
+      case "TESTIMONIAL_CREATE_WAITING_CONTENT":
+      case "TESTIMONIAL_CREATE_WAITING_RATING":
+      case "TESTIMONIAL_CREATE_WAITING_SORT":
+      case "TESTIMONIAL_EDIT_WAITING_VALUE":
+        await handleTestimonialWizardText(chatId, fromId, text);
         break;
 
       // Settings edit — text state
@@ -425,6 +465,23 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   // Page image replacement callbacks
   if (await handlePageImageCallback(chatId, fromId, data)) return;
 
+  // Testimonials callbacks
+  if (await handleTestimonialCallback(chatId, fromId, data)) return;
+
+  // testim_edit_select:<id>
+  if (data.startsWith("testim_edit_select:")) {
+    const id = data.slice("testim_edit_select:".length);
+    if (id) await showTestimonialEditMenu(chatId, fromId, id);
+    return;
+  }
+
+  // testim_delete_select:<id>
+  if (data.startsWith("testim_delete_select:")) {
+    const id = data.slice("testim_delete_select:".length);
+    if (id) await confirmTestimonialDelete(chatId, fromId, id);
+    return;
+  }
+
   // product_edit_image:<id> — start image replacement (from field selector)
   if (data.startsWith("product_edit_image:")) {
     const productId = data.slice("product_edit_image:".length);
@@ -445,6 +502,26 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   switch (data) {
     case "back_main":
       await sendMainMenu(chatId);
+      break;
+
+    case "menu_testimonials":
+      await showTestimonialsMenu(chatId);
+      break;
+
+    case "testimonials_list":
+      await handleTestimonialsList(chatId);
+      break;
+
+    case "testimonials_create":
+      await startTestimonialCreate(chatId, fromId);
+      break;
+
+    case "testimonials_edit":
+      await showTestimonialsEditList(chatId);
+      break;
+
+    case "testimonials_delete":
+      await showTestimonialsDeleteList(chatId);
       break;
 
     case "menu_pages":

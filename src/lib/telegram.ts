@@ -87,6 +87,7 @@ export function mainMenuKeyboard(): InlineKeyboardMarkup {
       [{ text: "\u{1F4E6} Kelola Produk", callback_data: "menu_products" }],
       [{ text: "\u{1F5BC}\uFE0F Kelola Gallery", callback_data: "menu_gallery" }],
       [{ text: "\u{1F5A5}\uFE0F Kelola Halaman", callback_data: "menu_pages" }],
+      [{ text: "\u{1F4AC} Kelola Testimoni", callback_data: "menu_testimonials" }],
       [{ text: "\u2699\uFE0F Site Settings", callback_data: "menu_settings" }],
     ],
   };

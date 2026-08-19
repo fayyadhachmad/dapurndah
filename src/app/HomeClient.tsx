@@ -16,11 +16,13 @@ import FinalCTA from "@/components/sections/FinalCTA";
 import { type Product, type ProductCategory } from "@/data/products";
 import { type GalleryItem } from "@/data/gallery";
 import { type BusinessConfig } from "@/lib/settings";
+import { type Testimonial } from "@/data/testimonials";
 
 interface HomeClientProps {
   products: Product[];
   productCategories: ProductCategory[];
   galleryItems: GalleryItem[];
+  testimonials: Testimonial[];
   settings: BusinessConfig;
 }
 
@@ -28,6 +30,7 @@ export default function HomeClient({
   products,
   productCategories,
   galleryItems,
+  testimonials,
   settings,
 }: HomeClientProps) {
   const [selectedProduct, setSelectedProduct] = useState<string>("");
@@ -51,7 +54,7 @@ export default function HomeClient({
         <CustomCake whatsapp={settings.whatsapp} image={settings.aboutCustomOrderImage} />
         <WhyChooseUs />
         <Gallery galleryItems={galleryItems} />
-        <Testimonials />
+        <Testimonials testimonials={testimonials} />
         <OrderForm
           products={products}
           whatsapp={settings.whatsapp}
