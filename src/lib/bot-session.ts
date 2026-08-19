@@ -38,7 +38,10 @@ export type WizardState =
   | "GALLERY_EDIT_WAITING_ACTIVE"
   | "GALLERY_EDIT_WAITING_IMAGE"
   | "GALLERY_EDIT_CONFIRM_FIELD"
-  | "GALLERY_EDIT_CONFIRM_IMAGE";
+  | "GALLERY_EDIT_CONFIRM_IMAGE"
+  // Gallery delete
+  | "GALLERY_DELETE_CONFIRM";
+
 
 /** Data for product creation wizard. */
 export interface ProductDraft {
@@ -80,16 +83,25 @@ export interface GalleryEditDraft {
   galleryEditOldBlobUrl?:  string;  // old Blob URL (to delete after successful image update)
 }
 
+/** Data for gallery delete wizard. */
+export interface GalleryDeleteDraft {
+  galleryDeleteId?:       string;  // UUID of gallery pending deletion
+  galleryDeleteTitle?:    string;  // title for display only
+  galleryDeleteSlug?:     string;  // slug for display only
+  galleryDeleteImageUrl?: string;  // image URL (for Blob cleanup check)
+}
+
 /**
  * Combined session data — all wizard types share the same JSONB column.
  * All fields are optional so any wizard can write its subset.
  */
-export type SessionData = ProductDraft & EditDraft & GalleryDraft & GalleryEditDraft;
+export type SessionData = ProductDraft & EditDraft & GalleryDraft & GalleryEditDraft & GalleryDeleteDraft;
 
 export interface BotSession {
   state: WizardState;
   draft: SessionData;
 }
+
 
 
 

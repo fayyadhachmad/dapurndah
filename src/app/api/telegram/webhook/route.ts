@@ -51,6 +51,11 @@ import {
   handleGalleryEditPhoto,
   cancelGalleryEditWizard,
 } from "@/lib/telegram-gallery-edit";
+import {
+  showGalleryDeleteList,
+  handleGalleryDeleteCallback,
+} from "@/lib/telegram-gallery-delete";
+
 
 import type { TelegramUpdate } from "@/lib/telegram-types";
 
@@ -150,7 +155,7 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
 
   const command = text.split("@")[0].toLowerCase();
 
-  // /cancel always overrides wizard state (including gallery create/edit)
+  // /cancel always overrides wizard state (including gallery create/edit/delete)
   if (command === "/cancel") {
     const session = await getSession(fromId);
     const state   = session?.state ?? "";
@@ -168,12 +173,17 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       await cancelGalleryWizard(chatId, fromId);
     } else if (GALLERY_EDIT_STATES.has(state)) {
       await cancelGalleryEditWizard(chatId, fromId);
+    } else if (state === "GALLERY_DELETE_CONFIRM") {
+      // No blob was uploaded during delete — just clear session
+      await clearSession(fromId);
+      await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
     } else {
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
     }
     return;
   }
+
 
   if (command === "/start") {
     await clearSession(fromId);
@@ -271,12 +281,14 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       case "GALLERY_EDIT_CONFIRM_FIELD":
       case "GALLERY_EDIT_CONFIRM_IMAGE":
       case "GALLERY_EDIT_WAITING_IMAGE":
+      case "GALLERY_DELETE_CONFIRM":
         await sendTelegramMessage({
           chat_id: chatId,
           text: "Silakan gunakan tombol di atas untuk melanjutkan.",
           parse_mode: "HTML",
         });
         break;
+
       // Product edit wizard
       case "EDIT_WAITING_VALUE":
         await handleEditWizardMessage(chatId, fromId, text);
@@ -340,6 +352,9 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   // Gallery edit wizard callbacks
   if (await handleGalleryEditCallback(chatId, fromId, data)) return;
 
+  // Gallery delete wizard callbacks
+  if (await handleGalleryDeleteCallback(chatId, fromId, data)) return;
+
   // ── Main switch ───────────────────────────────────────────────────────────────
 
   switch (data) {
@@ -394,13 +409,9 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
       break;
 
     case "gallery_delete":
-      await sendTelegramMessage({
-        chat_id: chatId,
-        text: COMING_SOON_TEXT,
-        parse_mode: "HTML",
-        reply_markup: BACK_TO_GALLERY_KB,
-      });
+      await showGalleryDeleteList(chatId);
       break;
+
 
 
     case "menu_settings":
