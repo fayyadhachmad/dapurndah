@@ -16,8 +16,9 @@
 import "server-only";
 import { Pool } from "pg";
 import { businessConfig as localBusinessConfig } from "@/config/business";
+import { images } from "@/config/images";
 
-// ── Database pool ─────────────────────────────────────────────────────────────
+// ── Database pool ──────────────────────────────────────────────────────────────
 
 let _pool: Pool | null = null;
 
@@ -36,7 +37,7 @@ function getPool(): Pool {
   return _pool;
 }
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// ── Types ──────────────────────────────────────────────────────────────────────
 
 /** Shape of a row returned from public.site_settings. */
 interface NeonSetting {
@@ -61,9 +62,13 @@ export interface BusinessConfig {
   googleMapsLocation: string;
   email: string;
   year: string;
+  homeHeroImage: string;
+  aboutMainImage: string;
+  aboutCustomOrderImage: string;
+  logoMain: string;
 }
 
-// ── Public API ────────────────────────────────────────────────────────────────
+// ── Public API ─────────────────────────────────────────────────────────────────
 
 /**
  * Returns site settings assembled from Neon `site_settings` table.
@@ -81,15 +86,12 @@ export async function getSiteSettings(): Promise<BusinessConfig> {
       "SELECT key, value FROM public.site_settings"
     );
 
-    if (!result.rows || result.rows.length === 0) {
-      console.warn("[getSiteSettings] Neon returned 0 rows, using local fallback");
-      return localBusinessConfig;
-    }
-
     // Build a map from key → value
     const m: Record<string, string> = {};
-    for (const row of result.rows) {
-      m[row.key] = row.value;
+    if (result.rows && result.rows.length > 0) {
+      for (const row of result.rows) {
+        m[row.key] = row.value;
+      }
     }
 
     // Merge DB values with local fallback for any missing keys
@@ -109,14 +111,25 @@ export async function getSiteSettings(): Promise<BusinessConfig> {
       googleMapsLocation: m["google_maps_location"]  ?? localBusinessConfig.googleMapsLocation,
       email:              m["email"]                 ?? localBusinessConfig.email,
       year:               m["year"]                  ?? localBusinessConfig.year,
+      homeHeroImage:      m["home_hero_image"]       || images.hero.main,
+      aboutMainImage:     m["about_main_image"]      || images.about.main,
+      aboutCustomOrderImage: m["about_custom_order_image"] || images.customCake.main,
+      logoMain:           m["logo_main"]             || images.logo.main,
     };
 
     return merged;
   } catch (err) {
     console.error("[getSiteSettings] Neon query failed, using local fallback:", err);
-    return localBusinessConfig;
+    return {
+      ...localBusinessConfig,
+      homeHeroImage: images.hero.main,
+      aboutMainImage: images.about.main,
+      aboutCustomOrderImage: images.customCake.main,
+      logoMain: images.logo.main,
+    };
   }
 }
+
 
 // buildWhatsappUrlFromNumber has moved to src/lib/whatsapp.ts
 // Re-export it here for backward compatibility during transition.

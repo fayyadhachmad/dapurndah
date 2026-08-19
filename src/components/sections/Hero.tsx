@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { Sparkles, ArrowRight } from "lucide-react";
-import { images } from "@/config/images";
 
 // Social proof avatar initials — derived from real customer names
 const socialProofAvatars = [
@@ -9,7 +8,7 @@ const socialProofAvatars = [
   { initial: "D", bg: "bg-tertiary-fixed",        text: "text-on-tertiary-fixed-variant" },
 ];
 
-export default function Hero() {
+export default function Hero({ image }: { image: string }) {
   return (
     <section
       id="beranda"
@@ -121,13 +120,14 @@ export default function Hero() {
           <div className="col-span-1 lg:col-span-7 order-1 lg:order-2 relative animate-fade-up delay-200">
             <div className="relative w-full aspect-square md:aspect-[4/3] lg:aspect-square rounded-[2rem] overflow-hidden shadow-2xl shadow-[#4D3A34]/10 transform hover:scale-[1.02] transition-transform duration-700">
               <Image
-                src={images.hero.main}
+                src={image}
                 alt="Aneka kue homemade lezat dari Dapur N'dah"
                 fill
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 priority
               />
+
 
               {/* Floating badge overlay */}
               <div className="absolute bottom-6 left-6 bg-surface/90 backdrop-blur-md px-6 py-4 rounded-2xl shadow-lg border border-white/20 flex flex-col gap-1 hover:-translate-y-2 transition-transform duration-300">

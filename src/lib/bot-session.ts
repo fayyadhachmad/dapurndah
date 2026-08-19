@@ -46,7 +46,10 @@ export type WizardState =
   | "SETTINGS_EDIT_CONFIRM"
   // Product image replacement
   | "PRODUCT_EDIT_IMAGE_WAITING"
-  | "PRODUCT_EDIT_IMAGE_CONFIRM";
+  | "PRODUCT_EDIT_IMAGE_CONFIRM"
+  // Page image replacement
+  | "PAGE_IMAGE_WAITING_IMAGE"
+  | "PAGE_IMAGE_CONFIRM";
 
 
 /** Data for product creation wizard. */
@@ -113,6 +116,14 @@ export interface ProductImageEditDraft {
   productImageNewPath?:   string;  // new Blob pathname (for cleanup on cancel)
 }
 
+/** Data for page image replacement wizard. */
+export interface PageImageEditDraft {
+  pageImageKey?:        string;
+  pageImageOldUrl?:     string;
+  pageImageNewUrl?:     string;
+  pageImageNewPath?:    string;
+}
+
 /**
  * Combined session data — all wizard types share the same JSONB column.
  * All fields are optional so any wizard can write its subset.
@@ -124,7 +135,8 @@ export type SessionData =
   GalleryEditDraft &
   GalleryDeleteDraft &
   SettingsEditDraft &
-  ProductImageEditDraft;
+  ProductImageEditDraft &
+  PageImageEditDraft;
 
 export interface BotSession {
   state: WizardState;

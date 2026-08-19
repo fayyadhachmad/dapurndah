@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { images } from "@/config/images";
 import { MessageCircle, MapPin, Clock, Mail } from "lucide-react";
 import { type BusinessConfig } from "@/lib/settings";
 import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
@@ -62,8 +61,8 @@ export default function Footer({ config }: { config: BusinessConfig }) {
               <div className="flex items-center gap-3 mb-3">
                 <div className="relative w-16 h-16 flex-shrink-0">
                   <Image
-                    src={images.logo.main}
-                    alt={`Logo ${config.name}`}
+                    src={config.logoMain}
+                    alt={`${config.name} logo`}
                     fill
                     className="object-contain"
                     sizes="64px"

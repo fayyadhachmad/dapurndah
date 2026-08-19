@@ -72,6 +72,16 @@ import {
   cancelProductImageEdit,
 } from "@/lib/telegram-product-image-edit";
 
+import {
+  showPagesMenu,
+  handlePagesList,
+  showPageImageSelector,
+  startPageImageEdit,
+  handlePageImagePhoto,
+  handlePageImageCallback,
+  cancelPageImageEdit,
+} from "@/lib/telegram-pages";
+
 import type { TelegramUpdate } from "@/lib/telegram-types";
 
 
@@ -193,6 +203,10 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       "PRODUCT_EDIT_IMAGE_WAITING",
       "PRODUCT_EDIT_IMAGE_CONFIRM",
     ]);
+    const PAGE_IMAGE_STATES = new Set([
+      "PAGE_IMAGE_WAITING_IMAGE",
+      "PAGE_IMAGE_CONFIRM",
+    ]);
     if (GALLERY_CREATE_STATES.has(state)) {
       await cancelGalleryWizard(chatId, fromId);
     } else if (GALLERY_EDIT_STATES.has(state)) {
@@ -204,6 +218,8 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       await cancelSettingsEditWizard(chatId, fromId);
     } else if (PRODUCT_IMAGE_STATES.has(state)) {
       await cancelProductImageEdit(chatId, fromId);
+    } else if (PAGE_IMAGE_STATES.has(state)) {
+      await cancelPageImageEdit(chatId, fromId);
     } else {
       await clearSession(fromId);
       await sendTelegramMessage({ chat_id: chatId, text: CANCEL_TEXT, parse_mode: "HTML" });
@@ -268,6 +284,8 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       await handleGalleryEditPhoto(chatId, fromId, photoArr);
     } else if (imgState === "PRODUCT_EDIT_IMAGE_WAITING") {
       await handleProductImagePhoto(chatId, fromId, photoArr);
+    } else if (imgState === "PAGE_IMAGE_WAITING_IMAGE") {
+      await handlePageImagePhoto(chatId, fromId, photoArr);
     } else {
       await sendTelegramMessage({
         chat_id: chatId,
@@ -317,6 +335,8 @@ async function handleMessage(update: TelegramUpdate): Promise<void> {
       case "SETTINGS_EDIT_CONFIRM":
       case "PRODUCT_EDIT_IMAGE_WAITING":
       case "PRODUCT_EDIT_IMAGE_CONFIRM":
+      case "PAGE_IMAGE_WAITING_IMAGE":
+      case "PAGE_IMAGE_CONFIRM":
         await sendTelegramMessage({
           chat_id: chatId,
           text: "Silakan gunakan tombol di atas untuk melanjutkan.",
@@ -402,10 +422,20 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   // Product image replacement callbacks
   if (await handleProductImageCallback(chatId, fromId, data)) return;
 
+  // Page image replacement callbacks
+  if (await handlePageImageCallback(chatId, fromId, data)) return;
+
   // product_edit_image:<id> — start image replacement (from field selector)
   if (data.startsWith("product_edit_image:")) {
     const productId = data.slice("product_edit_image:".length);
     if (productId) await startProductImageEdit(chatId, fromId, productId);
+    return;
+  }
+
+  // page_image_select:<key> — start page image replacement
+  if (data.startsWith("page_image_select:")) {
+    const key = data.slice("page_image_select:".length);
+    if (key) await startPageImageEdit(chatId, fromId, key);
     return;
   }
 
@@ -415,6 +445,18 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
   switch (data) {
     case "back_main":
       await sendMainMenu(chatId);
+      break;
+
+    case "menu_pages":
+      await showPagesMenu(chatId);
+      break;
+
+    case "pages_images_list":
+      await handlePagesList(chatId);
+      break;
+
+    case "pages_images_edit":
+      await showPageImageSelector(chatId);
       break;
 
     case "menu_products":

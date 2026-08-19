@@ -40,15 +40,15 @@ export default function HomeClient({
     <>
       <Navbar config={settings} />
       <main id="main-content">
-        <Hero />
-        <About whatsapp={settings.whatsapp} />
+        <Hero image={settings.homeHeroImage} />
+        <About whatsapp={settings.whatsapp} image={settings.aboutMainImage} />
         <FeaturedProducts
           products={products}
           productCategories={productCategories}
           whatsapp={settings.whatsapp}
           onSelectProduct={handleProductSelect}
         />
-        <CustomCake whatsapp={settings.whatsapp} />
+        <CustomCake whatsapp={settings.whatsapp} image={settings.aboutCustomOrderImage} />
         <WhyChooseUs />
         <Gallery galleryItems={galleryItems} />
         <Testimonials />

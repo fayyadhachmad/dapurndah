@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { images } from "@/config/images";
 import { MessageCircle, Menu, X } from "lucide-react";
 import { type BusinessConfig } from "@/lib/settings";
 import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
@@ -82,8 +81,8 @@ export default function Navbar({ config }: { config: BusinessConfig }) {
           >
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image
-                src={images.logo.main}
-                alt="Logo Dapur N'dah"
+                src={config.logoMain}
+                alt={`${config.name} logo`}
                 fill
                 className="object-contain"
                 sizes="40px"

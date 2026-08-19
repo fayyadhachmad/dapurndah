@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { images } from "@/config/images";
 import { ChefHat, ShieldCheck, Heart, MessageCircle } from "lucide-react";
 import { buildWhatsappUrlFromNumber } from "@/lib/whatsapp";
 
@@ -23,7 +22,7 @@ const features = [
   },
 ];
 
-export default function About({ whatsapp }: { whatsapp: string }) {
+export default function About({ whatsapp, image }: { whatsapp: string; image: string }) {
   return (
     <section
       id="tentang"
@@ -36,7 +35,7 @@ export default function About({ whatsapp }: { whatsapp: string }) {
           <ScrollReveal className="relative">
             <div className="relative w-full aspect-square rounded-[2rem] overflow-hidden shadow-xl shadow-primary/10">
               <Image
-                src={images.about.main}
+                src={image}
                 alt="Dapur N'dah — Proses pembuatan kue homemade"
                 fill
                 className="object-cover"
