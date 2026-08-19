@@ -55,9 +55,13 @@ import {
   showGalleryDeleteList,
   handleGalleryDeleteCallback,
 } from "@/lib/telegram-gallery-delete";
-
+import {
+  showSettingsMenu,
+  handleSettingsList,
+} from "@/lib/telegram-settings";
 
 import type { TelegramUpdate } from "@/lib/telegram-types";
+
 
 
 // ── Route config ───────────────────────────────────────────────────────────────
@@ -82,12 +86,10 @@ const BACK_TO_GALLERY_KB = {
 };
 
 const BACK_TO_PRODUCTS_KB = {
-  inline_keyboard: [[{ text: "⬅️ Kembali", callback_data: "menu_products" }]],
+  inline_keyboard: [[{ text: "\u2B05\uFE0F Kembali", callback_data: "menu_products" }]],
 };
 
-const BACK_TO_MAIN_KB = {
-  inline_keyboard: [[{ text: "⬅️ Kembali", callback_data: "back_main" }]],
-};
+
 
 // ── HTTP helpers ───────────────────────────────────────────────────────────────
 
@@ -414,14 +416,25 @@ async function handleCallbackQuery(update: TelegramUpdate): Promise<void> {
 
 
 
+
     case "menu_settings":
+      await showSettingsMenu(chatId);
+      break;
+
+    case "settings_list":
+      await handleSettingsList(chatId);
+      break;
+
+    case "settings_edit":
       await sendTelegramMessage({
         chat_id: chatId,
         text: COMING_SOON_TEXT,
         parse_mode: "HTML",
-        reply_markup: BACK_TO_MAIN_KB,
+        reply_markup: { inline_keyboard: [[{ text: "\u2B05\uFE0F Kembali", callback_data: "menu_settings" }]] },
       });
       break;
+
+
 
     default:
       // Leftover coming-soon stubs (products_edit/products_delete are now real)
