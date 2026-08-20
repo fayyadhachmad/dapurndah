@@ -23,8 +23,11 @@ export default function Navbar({ config }: { config: BusinessConfig }) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
 
-      const sections = ["beranda", "katalog", "tentang", "galeri", "kontak"];
-      for (const section of sections.reverse()) {
+      // Sections listed in DOM order (top → bottom).
+      // reverse() iterates bottom-up so the last section whose offsetTop
+      // has been passed wins — correct behaviour for a sticky navbar spy.
+      const sections = ["beranda", "tentang", "katalog", "galeri", "kontak"];
+      for (const section of [...sections].reverse()) {
         const el = document.getElementById(section);
         if (el && window.scrollY >= el.offsetTop - 120) {
           setActiveSection(section);
@@ -54,7 +57,13 @@ export default function Navbar({ config }: { config: BusinessConfig }) {
     setIsMobileOpen(false);
     const id = href.replace("#", "");
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) {
+      // Compensate for the fixed 80px navbar (h-20) so the section top
+      // is never hidden behind it.
+      const NAVBAR_HEIGHT = 80;
+      const top = el.getBoundingClientRect().top + window.scrollY - NAVBAR_HEIGHT;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
   };
 
   const getSectionFromHref = (href: string) => href.replace("#", "");
