@@ -89,7 +89,7 @@ export default function Navbar({ config }: { config: BusinessConfig }) {
                 priority
               />
             </div>
-            <span className="font-headline text-headline-md-mobile text-primary tracking-tight group-hover:text-secondary transition-colors hidden sm:block">
+            <span className="font-headline text-base sm:text-headline-md-mobile text-primary tracking-tight group-hover:text-secondary transition-colors">
               {config.name}
             </span>
           </a>
