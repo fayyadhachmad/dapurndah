@@ -59,8 +59,8 @@ function ProductCard({ product, onOrderClick }: ProductCardProps) {
           {product.description}
         </p>
 
-        {/* CTA — appears on hover */}
-        <div className="absolute bottom-6 left-6 right-6 opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+        {/* CTA — always visible on mobile, appears on hover on desktop */}
+        <div className="product-cta absolute bottom-6 left-6 right-6">
           <button
             onClick={() => onOrderClick(product.name)}
             className="w-full inline-flex items-center justify-center gap-2 bg-surface text-primary border border-primary/20 px-6 py-3 rounded-xl font-body font-semibold text-body-md hover:bg-primary hover:text-on-primary transition-colors duration-300 shadow-sm hover:shadow-md cursor-pointer"
