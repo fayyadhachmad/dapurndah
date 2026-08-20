@@ -139,7 +139,7 @@ export default function Gallery({ galleryItems }: { galleryItems: GalleryItem[] 
         </div>
       </div>
 
-      {/* Lightbox — unchanged logic */}
+      {/* Lightbox */}
       {lightbox && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-on-surface/80 backdrop-blur-md p-4"
@@ -150,37 +150,61 @@ export default function Gallery({ galleryItems }: { galleryItems: GalleryItem[] 
           aria-label="Tampilan gambar diperbesar"
           tabIndex={-1}
         >
+          {/*
+            Mobile  (<md): flex column — image on top, info panel below. No overlap.
+            Desktop (md+): relative container with absolute overlay panel (existing behaviour).
+          */}
           <div
-            className="relative max-w-4xl w-full max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl"
+            className="
+              w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden
+              flex flex-col
+              max-h-[90svh]
+              md:relative md:block md:max-h-[90vh]
+            "
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative w-full aspect-video">
+            {/* ── Image section ── */}
+            <div className="relative w-full bg-on-surface/10
+              aspect-[4/3]
+              md:aspect-video
+            ">
               <Image
                 src={lightbox.src}
                 alt={lightbox.alt}
                 fill
                 className="object-contain"
-                sizes="90vw"
+                sizes="(max-width: 768px) 100vw, 90vw"
                 priority
               />
+
+              {/* Close button — always visible, top-right of image area */}
+              <button
+                onClick={() => setLightbox(null)}
+                className="absolute top-3 right-3 w-10 h-10 bg-surface/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-surface transition-colors z-10"
+                aria-label="Tutup tampilan gambar"
+              >
+                <X
+                  className="h-5 w-5 text-on-surface flex-shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </button>
             </div>
-            <div className="absolute bottom-0 left-0 right-0 bg-on-surface/60 backdrop-blur-sm p-4">
+
+            {/*
+              ── Info panel ──
+              Mobile  : static/relative flow — sits below the image, no overlap.
+              Desktop : absolute overlay at bottom of container (existing look).
+            */}
+            <div className="
+              bg-on-surface/60 backdrop-blur-sm p-4 overflow-y-auto
+              md:absolute md:bottom-0 md:left-0 md:right-0
+            ">
               <p className="font-body text-body-md text-surface">{lightbox.alt}</p>
               <span className="font-label text-label-caps text-surface/70 uppercase tracking-wider text-xs">
                 {lightbox.category}
               </span>
             </div>
-            <button
-              onClick={() => setLightbox(null)}
-              className="absolute top-4 right-4 w-10 h-10 bg-surface/80 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-surface transition-colors"
-              aria-label="Tutup tampilan gambar"
-            >
-              <X
-                className="h-5 w-5 text-on-surface flex-shrink-0"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </button>
           </div>
         </div>
       )}
