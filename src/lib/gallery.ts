@@ -55,8 +55,8 @@ export interface NeonGalleryRow {
  * Returns active gallery items ordered by sort_order, fetched from Neon.
  * Falls back to local data on any DB error.
  *
- * - `image_url` and `alt_text` come from the database.
- * - `span` and `category` come from local data (merged by slug).
+ * - `image_url`, `alt_text`, and `title` (→ category) come from the database.
+ * - `span` comes from local data (merged by slug).
  *
  * Must only be called from Server Components or API Routes.
  */
@@ -75,8 +75,8 @@ export async function getGallery(): Promise<GalleryItem[]> {
       return localGalleryItems;
     }
 
-    // Merge: DB provides image_url + alt_text.
-    // Local data provides span + category (by slug match, fallback to index).
+    // Merge: DB provides image_url, alt_text, and title (→ category).
+    // Local data provides span (by slug match, fallback to index).
     return result.rows.map((row, i) => {
       const local =
         localGalleryItems.find((item) => item.slug === row.slug) ||
@@ -86,7 +86,7 @@ export async function getGallery(): Promise<GalleryItem[]> {
         slug:     row.slug,
         src:      row.image_url,
         alt:      row.alt_text,
-        category: local?.category ?? row.title,
+        category: row.title,
         span:     local?.span,
       };
     });
